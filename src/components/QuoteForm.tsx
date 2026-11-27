@@ -1,0 +1,70 @@
+import { useState } from "react";
+import { z } from "zod";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { trackConversion } from "@/lib/site";
+
+const schema = z.object({
+  request_type: z.enum(["teklif", "kurye"]),
+  from_city: z.string().trim().min(2, "Çıkış ilini yazın").max(60),
+  from_district: z.string().trim().max(60).optional(),
+  to_city: z.string().trim().min(2, "Varış ilini yazın").max(60),
+  cargo_type: z.enum(["Koli", "Palet", "Parça eşya"]),
+  weight: z.string().trim().max(30).optional(),
+  full_name: z.string().trim().min(2, "Adınızı yazın").max(100),
+  phone: z.string().trim().regex(/^[0-9+\s()-]{10,20}$/, "Geçerli bir telefon yazın"),
+  note: z.string().trim().max(1000).optional(),
+});
+const field = "w-full rounded-md border border-input bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
+
+export function QuoteForm() {
+  const [type, setType] = useState<"teklif" | "kurye">("teklif");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const raw = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const parsed = schema.safeParse({ ...raw, request_type: type });
+    if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "Formu kontrol edin"); return; }
+    setBusy(true);
+    const { error } = await supabase.from("quote_requests").insert({ ...parsed.data, from_district: parsed.data.from_district || null, weight: parsed.data.weight || null, note: parsed.data.note || null });
+    setBusy(false);
+    if (error) { toast.error("Gönderilemedi, lütfen bizi arayın."); return; }
+    trackConversion("quote");
+    setDone(true);
+  }
+
+  if (done) return (
+    <div className="rounded-xl bg-card p-6 text-center shadow-elegant">
+      <p className="font-display text-xl font-bold text-secondary">Talebiniz alındı!</p>
+      <p className="mt-2 text-sm text-muted-foreground">Ekibimiz en kısa sürede sizi arayacak.</p>
+      <button onClick={() => setDone(false)} className="mt-4 text-sm font-semibold text-primary underline">Yeni talep</button>
+    </div>
+  );
+
+  return (
+    <form onSubmit={submit} className="space-y-3 rounded-xl bg-card p-5 text-card-foreground shadow-elegant">
+      <div className="grid grid-cols-2 gap-1 rounded-md bg-muted p-1">
+        {(["teklif", "kurye"] as const).map((t) => (
+          <button type="button" key={t} onClick={() => setType(t)} className={"rounded py-2 text-sm font-semibold " + (type === t ? "bg-secondary text-secondary-foreground" : "text-muted-foreground")}>
+            {t === "teklif" ? "Hızlı Fiyat Teklifi" : "Kurye Çağır"}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input name="from_city" placeholder="Çıkış ili *" className={field} />
+        <input name="from_district" placeholder="Çıkış ilçesi" className={field} />
+        <input name="to_city" placeholder="Varış ili *" className={field} />
+        <select name="cargo_type" className={field} defaultValue="Koli"><option>Koli</option><option>Palet</option><option>Parça eşya</option></select>
+        <input name="weight" placeholder="Ağırlık (kg) / Desi" className={field} />
+        <input name="full_name" placeholder="Ad Soyad *" className={field} />
+        <input name="phone" type="tel" placeholder="Telefon *" className={field + " sm:col-span-2"} />
+      </div>
+      <textarea name="note" rows={2} maxLength={1000} placeholder="Not (opsiyonel)" className={field} />
+      <button disabled={busy} className="w-full rounded-md bg-primary py-3 font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
+        {busy ? "Gönderiliyor…" : type === "teklif" ? "Ücretsiz Teklif Al" : "Kurye Talep Et"}
+      </button>
+    </form>
+  );
+}

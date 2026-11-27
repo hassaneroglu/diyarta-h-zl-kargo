@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Cargo tracking goes through the `TrackingProvider` interface in src/lib/tracking.ts; swap the simulated provider for the Argem Deva DYS API without touching UI.
+- Call/WhatsApp/quote clicks fire `trackConversion()` (gtag/dataLayer) so Google Ads conversions can be wired via tag only.

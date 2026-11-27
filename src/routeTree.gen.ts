@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as HizmetlerRouteImport } from './routes/hizmetler'
+import { Route as SubelerRouteImport } from './routes/subeler'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HizmetlerRoute = HizmetlerRouteImport.update({
+  id: '/hizmetler',
+  path: '/hizmetler',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubelerRoute = SubelerRouteImport.update({
+  id: '/subeler',
+  path: '/subeler',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/hizmetler': typeof HizmetlerRoute
+  '/subeler': typeof SubelerRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/hizmetler': typeof HizmetlerRoute
+  '/subeler': typeof SubelerRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/hizmetler': typeof HizmetlerRoute
+  '/subeler': typeof SubelerRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/hizmetler' | '/subeler'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/hizmetler' | '/subeler'
+  id: '__root__' | '/' | '/hizmetler' | '/subeler'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HizmetlerRoute: typeof HizmetlerRoute
+  SubelerRoute: typeof SubelerRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hizmetler': {
+      id: '/hizmetler'
+      path: '/hizmetler'
+      fullPath: '/hizmetler'
+      preLoaderRoute: typeof HizmetlerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/subeler': {
+      id: '/subeler'
+      path: '/subeler'
+      fullPath: '/subeler'
+      preLoaderRoute: typeof SubelerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HizmetlerRoute: HizmetlerRoute,
+  SubelerRoute: SubelerRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
