@@ -59,7 +59,8 @@ export function Footer() {
           <p className="mt-2">Diyarbakır: 0412 251 04 04</p><p>İstanbul Avrupa: 0212 693 03 21</p><p>İstanbul Anadolu: 0507 111 99 44</p><p>Şanlıurfa: 0542 447 54 54</p>
         </div>
         <div className="text-sm opacity-80">
-          <p>www.diyartaskargo.com.tr</p>
+          <p><a href="https://diyartas.com" className="hover:underline">diyartas.com</a></p>
+          <p><a href="mailto:info@diyartas.com" className="hover:underline">info@diyartas.com</a></p>
           <p className="mt-2">© {new Date().getFullYear()} Diyartaş Kargo. Tüm hakları saklıdır.</p>
         </div>
       </div>
