@@ -37,7 +37,7 @@ const faqs = [
   ["Kargolar sigortalı mı?", "Evet. Tüm taşımalarımız sigortalı ve emniyetli şekilde yapılır."],
   ["Kargo takibi nasıl yapılır?", "Ana sayfadaki Kargo Takip kutusuna takip veya irsaliye numaranızı yazarak anlık sorgulama yapabilirsiniz."],
   ["Hangi bölgelere hizmet veriyorsunuz?", "İstanbul, Diyarbakır, Şanlıurfa, Mardin, Batman ve çevre ilçelere hizmet veriyoruz."],
-];
+] as const;
 
 function Index() {
   return (
