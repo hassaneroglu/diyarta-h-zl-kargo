@@ -44,7 +44,7 @@ function KargoTakip() {
     queryFn: () => lookup({ data: { irsno: irsno ?? "" } }),
     enabled: Boolean(irsno),
     retry: false,
-    staleTime: 60_000,
+    staleTime: (query) => (query.state.data?.ok ? 60_000 : 0),
   });
   const result: TrackingResult | undefined = q.isError ? trackingError(502) : q.data;
 

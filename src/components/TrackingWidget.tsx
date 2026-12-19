@@ -1,19 +1,25 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { Search, Loader2 } from "lucide-react";
-import { SAMPLE_IRSNO } from "@/lib/tracking";
+import { SAMPLE_IRSNO, type TrackingResult } from "@/lib/tracking";
 import { trackConversion } from "@/lib/site";
 
 /** Takip no / irsaliye no formu; sorguyu /kargo-takip sayfasına yönlendirir. */
 export function TrackingForm({ initial = "", loading = false }: { initial?: string; loading?: boolean }) {
   const [code, setCode] = useState(initial);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   function run(c: string) {
     const v = c.trim().slice(0, 40);
     if (!v) return;
     setCode(v);
     trackConversion("tracking");
+    // Önceki deneme hata verdiyse aynı numara yeniden sorgulanır; başarılı sonuçlar önbellekte kalır.
+    const key = ["kargo-takip", v];
+    const cached = queryClient.getQueryData<TrackingResult>(key);
+    if ((cached && !cached.ok) || queryClient.getQueryState(key)?.status === "error") void queryClient.invalidateQueries({ queryKey: key });
     void navigate({ to: "/kargo-takip", search: { irsno: v } });
   }
 

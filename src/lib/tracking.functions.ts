@@ -20,10 +20,10 @@ export const lookupKargo = createServerFn({ method: "GET" })
     const url = `${base.replace(/\/+$/, "")}/api/kargo-takip?irsno=${encodeURIComponent(irsno)}`;
     // Sunucu uykudayken (soğuk başlangıç) ilk istekler 502/503 dönebilir; uyanana kadar birkaç kez denenir.
     let res: Response | undefined;
-    for (let attempt = 0; attempt < 4; attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
       if (attempt > 0) await new Promise((r) => setTimeout(r, 5000));
       try {
-        res = await fetch(url, { headers: { "x-api-key": key, accept: "application/json" }, signal: AbortSignal.timeout(30000) });
+        res = await fetch(url, { headers: { "x-api-key": key, accept: "application/json" }, signal: AbortSignal.timeout(20000) });
         if (![502, 503, 504].includes(res.status)) break;
       } catch (e) {
         console.error("kargo-takip: sunucuya ulaşılamadı", e instanceof Error ? e.name : "hata");
