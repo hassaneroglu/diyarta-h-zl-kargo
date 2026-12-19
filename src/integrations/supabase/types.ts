@@ -28,6 +28,7 @@ export type Database = {
           to_city: string
           weight: string | null
         }
+        ComputedFields: never
         Insert: {
           cargo_type: string
           created_at?: string
