@@ -96,6 +96,7 @@
   --whatsapp-foreground: oklch(0.99 0 0);
   --shadow-elegant: 0 20px 40px -15px oklch(0.2 0.08 262 / 0.45);
   --gradient-hero: linear-gradient(135deg, oklch(0.24 0.09 262), oklch(0.32 0.1 258));
+  --gradient-hero-overlay: linear-gradient(100deg, oklch(0.2 0.09 262 / 0.9) 0%, oklch(0.22 0.09 262 / 0.7) 50%, oklch(0.24 0.09 262 / 0.35) 100%);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.929 0.013 255.508);
@@ -164,4 +165,5 @@
 }
 
 @utility bg-hero { background-image: var(--gradient-hero); }
+@utility bg-hero-overlay { background-image: var(--gradient-hero-overlay); }
 @utility shadow-elegant { box-shadow: var(--shadow-elegant); }

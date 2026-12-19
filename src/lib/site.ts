@@ -19,3 +19,11 @@ export const branches = [
   { name: "Şanlıurfa Şubesi", address: "Mevlana Cd., Haliliye, Şanlıurfa", phones: ["0542 447 54 54"], mobile: "0542 447 54 54" },
 ];
 export const mapUrl = (a: string) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent("Diyartaş Kargo " + a)}`;
+
+/** Ana sayfadaki hızlı arama şeridinde gösterilen şube telefonları. */
+export const branchPhones = [
+  { name: "Diyarbakır", phones: ["0501 600 93 55", "0533 263 99 55"] },
+  { name: "İstanbul Avrupa", phones: ["0212 698 03 21", "0212 693 03 21"] },
+  { name: "İstanbul Anadolu", phones: ["0507 111 99 44", "0538 242 41 18"] },
+  { name: "Şanlıurfa", phones: ["0542 447 54 54", "0541 312 91 90"] },
+];

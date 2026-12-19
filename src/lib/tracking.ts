@@ -1,37 +1,75 @@
 /**
- * Kargo takip sağlayıcı katmanı. Argem Teknoloji (Deva DYS) API'si bağlandığında
- * yalnızca `devaProvider` gerçek bir sunucu çağrısıyla değiştirilir; arayüz aynı kalır.
+ * Kargo takip veri katmanı (Argem Deva DYS API). Arayüz yalnızca buradaki tipleri ve
+ * `lookupKargo` sunucu fonksiyonunu (tracking.functions.ts) kullanır; API anahtarı tarayıcıya inmez.
  */
-export type TrackingStep = { label: string; location: string; date: string; done: boolean };
-export type TrackingResult = {
-  code: string; status: string; from: string; to: string; cargoType: string; pieces: number; steps: TrackingStep[];
-};
-export interface TrackingProvider { lookup(code: string): Promise<TrackingResult | null> }
+export const SAMPLE_IRSNO = "T3400163001/130";
 
-const STAGES = ["Kargo kabul edildi", "Transfer merkezinde", "Yolda", "Dağıtım şubesinde", "Teslim edildi"];
-const SAMPLES: Record<string, { from: string; to: string; stage: number; type: string; pieces: number }> = {
-  DYR123456: { from: "İstanbul / Bahçelievler", to: "Diyarbakır / Bağlar", stage: 2, type: "Koli", pieces: 3 },
-  DYR654321: { from: "Diyarbakır / Bağlar", to: "İstanbul / Tuzla", stage: 4, type: "Palet", pieces: 1 },
-  IRS2026001: { from: "İstanbul / Tuzla", to: "Şanlıurfa / Haliliye", stage: 3, type: "Parça eşya", pieces: 5 },
+export type Kargo = {
+  tasirno: string; irsno: string; tarih: string; gonderen_sube: string; alici_sube: string;
+  hat_adi: string; plaka: string; toplamkg: string; ToplamDesi: string; durum_metni: string; iptal: boolean;
 };
-export const SAMPLE_CODES = Object.keys(SAMPLES);
+export type Hareket = { hareket_ref: string; tes_ref: string; transfer_sube: string; kontrol_kodu: string; kontrol_tarihi: string };
+export type TrackingErrorStatus = 400 | 404 | 500 | 502;
+export type TrackingResult =
+  | { ok: true; kargo: Kargo; hareketler: Hareket[] }
+  | { ok: false; status: TrackingErrorStatus; message: string };
 
-export const simulatedProvider: TrackingProvider = {
-  async lookup(raw) {
-    const code = raw.trim().toUpperCase();
-    await new Promise((r) => setTimeout(r, 600));
-    const s = SAMPLES[code];
-    if (!s) return null;
-    const base = Date.now() - s.stage * 86400000 * 0.6;
-    const locs = [s.from, "İstanbul Transfer", "E-90 Güzergahı", s.to, s.to];
-    return {
-      code, from: s.from, to: s.to, cargoType: s.type, pieces: s.pieces,
-      status: STAGES[s.stage] ?? "",
-      steps: STAGES.map((label, i) => ({
-        label, location: locs[i] ?? "", done: i <= s.stage,
-        date: i <= s.stage ? new Date(base + i * 86400000 * 0.6).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" }) : "—",
-      })),
-    };
-  },
+export const TRACKING_ERRORS: Record<TrackingErrorStatus, string> = {
+  400: "Geçersiz irsaliye numarası. Lütfen numarayı kontrol edip tekrar deneyin.",
+  404: "Bu irsaliye numarasına ait kargo bulunamadı. Numarayı kontrol edin veya şubemizi arayın.",
+  500: "Kargo takip sunucusunda bir hata oluştu. Lütfen biraz sonra tekrar deneyin.",
+  502: "Kargo takip sunucusuna şu anda ulaşılamıyor. Lütfen birkaç saniye sonra tekrar deneyin.",
 };
-export const trackingProvider: TrackingProvider = simulatedProvider;
+export const trackingError = (status: TrackingErrorStatus): TrackingResult => ({ ok: false, status, message: TRACKING_ERRORS[status] });
+
+/** Sağlayıcıdan dönen HTTP durumunu ziyaretçiye gösterilecek hataya çevirir. */
+export function errorForUpstreamStatus(status: number): TrackingResult {
+  if (status === 400 || status === 404) return trackingError(status);
+  if (status === 500) return trackingError(500);
+  return trackingError(502);
+}
+
+/** null, undefined veya boş değerler "-" olarak gösterilir. */
+export function dash(v: unknown): string {
+  if (v === null || v === undefined) return "-";
+  const s = String(v).trim();
+  return s === "" ? "-" : s;
+}
+
+/** ISO benzeri tarihleri saat dilimi kaydırmadan GG.AA.YYYY SS:DD biçimine çevirir. */
+export function formatDate(v: unknown): string {
+  const s = dash(v);
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(s);
+  if (!m) return s;
+  const day = `${m[3]}.${m[2]}.${m[1]}`;
+  return m[4] && m[5] ? `${day} ${m[4]}:${m[5]}` : day;
+}
+
+const isTrue = (v: unknown) => v === true || v === 1 || v === "1" || (typeof v === "string" && v.toLowerCase() === "true");
+const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+const sortKey = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v : "");
+
+/** API yanıtını ({ kargo, hareketler }) arayüzün kullandığı düz yapıya çevirir. */
+export function normalizeTracking(payload: unknown): TrackingResult {
+  const root = asRecord(payload);
+  if (!root["kargo"] || typeof root["kargo"] !== "object") return trackingError(404);
+  const k = asRecord(root["kargo"]);
+  const rows = Array.isArray(root["hareketler"]) ? root["hareketler"].map(asRecord) : [];
+  const hareketler = rows
+    .map((h, i) => ({ h, i, key: sortKey(h["kontrol_tarihi"]) }))
+    .sort((a, b) => (a.key && b.key ? a.key.localeCompare(b.key) || a.i - b.i : a.key ? -1 : b.key ? 1 : a.i - b.i))
+    .map(({ h }) => ({
+      hareket_ref: dash(h["hareket_ref"]), tes_ref: dash(h["tes_ref"]), transfer_sube: dash(h["transfer_sube"]),
+      kontrol_kodu: dash(h["kontrol_kodu"]), kontrol_tarihi: formatDate(h["kontrol_tarihi"]),
+    }));
+  return {
+    ok: true,
+    kargo: {
+      tasirno: dash(k["tasirno"]), irsno: dash(k["irsno"]), tarih: formatDate(k["tarih"]),
+      gonderen_sube: dash(k["gonderen_sube"]), alici_sube: dash(k["alici_sube"]), hat_adi: dash(k["hat_adi"]),
+      plaka: dash(k["plaka"]), toplamkg: dash(k["toplamkg"]), ToplamDesi: dash(k["ToplamDesi"]),
+      durum_metni: dash(k["durum_metni"]), iptal: isTrue(k["iptal"]),
+    },
+    hareketler,
+  };
+}

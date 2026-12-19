@@ -1,0 +1,146 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { AlertTriangle, Loader2, PackageSearch, Ban } from "lucide-react";
+import { TrackingForm } from "@/components/TrackingWidget";
+import { CallButton } from "@/components/SiteChrome";
+import { lookupKargo } from "@/lib/tracking.functions";
+import { trackingError, type Kargo, type Hareket, type TrackingResult } from "@/lib/tracking";
+
+export const Route = createFileRoute("/kargo-takip")({
+  validateSearch: (search: Record<string, unknown>): { irsno?: string } => {
+    const v = search["irsno"];
+    const s = typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "";
+    return s ? { irsno: s.slice(0, 40) } : {};
+  },
+  head: () => ({ meta: [
+    { title: "Kargo Takip | Diyartaş Kargo" },
+    { name: "description", content: "İrsaliye veya takip numaranızla Diyartaş Kargo gönderinizin güncel durumunu ve hareketlerini anında sorgulayın." },
+    { property: "og:title", content: "Diyartaş Kargo – Kargo Takip" },
+    { property: "og:description", content: "İrsaliye numaranızla gönderinizin durumunu anında öğrenin." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
+  component: KargoTakip,
+});
+
+const summaryFields: { key: Exclude<keyof Kargo, "iptal" | "durum_metni">; label: string }[] = [
+  { key: "tasirno", label: "Taşıma İrsaliye No" },
+  { key: "irsno", label: "İrsaliye No" },
+  { key: "tarih", label: "Tarih" },
+  { key: "gonderen_sube", label: "Gönderen Şube" },
+  { key: "alici_sube", label: "Alıcı Şube" },
+  { key: "hat_adi", label: "Hat" },
+  { key: "plaka", label: "Plaka" },
+  { key: "toplamkg", label: "Toplam Kg" },
+  { key: "ToplamDesi", label: "Toplam Desi" },
+];
+
+function KargoTakip() {
+  const { irsno } = Route.useSearch();
+  const lookup = useServerFn(lookupKargo);
+  const q = useQuery({
+    queryKey: ["kargo-takip", irsno ?? ""],
+    queryFn: () => lookup({ data: { irsno: irsno ?? "" } }),
+    enabled: Boolean(irsno),
+    retry: false,
+    staleTime: 60_000,
+  });
+  const result: TrackingResult | undefined = q.isError ? trackingError(502) : q.data;
+
+  return (
+    <section className="mx-auto max-w-4xl px-4 py-12">
+      <h1 className="font-display text-4xl font-extrabold text-secondary">Kargo Takip</h1>
+      <p className="mt-2 text-muted-foreground">İrsaliye veya takip numaranızı yazın, gönderinizin güncel durumunu görün.</p>
+      <div className="mt-6 rounded-xl border border-border bg-card p-5 shadow-elegant">
+        <TrackingForm key={irsno ?? ""} initial={irsno ?? ""} loading={q.isFetching} />
+      </div>
+
+      {q.isFetching && (
+        <div role="status" className="mt-6 flex items-center gap-4 rounded-xl border border-border bg-muted p-5">
+          <Loader2 className="h-8 w-8 shrink-0 animate-spin text-primary" />
+          <div>
+            <p className="font-semibold text-secondary">Sunucuya bağlanılıyor, ilk sorgu birkaç saniye sürebilir...</p>
+            <p className="mt-1 text-sm text-muted-foreground">Lütfen sayfayı kapatmayın; sonuç hazır olduğunda burada görünecek.</p>
+          </div>
+        </div>
+      )}
+
+      {!q.isFetching && !irsno && (
+        <div className="mt-6 flex items-center gap-3 rounded-xl border border-dashed border-border p-5 text-sm text-muted-foreground">
+          <PackageSearch className="h-6 w-6 shrink-0 text-primary" /> Sorgulamak için yukarıya irsaliye numaranızı yazın.
+        </div>
+      )}
+
+      {!q.isFetching && result && !result.ok && (
+        <div role="alert" className="mt-6 rounded-xl border border-primary/40 bg-accent p-5">
+          <p className="flex items-start gap-2 font-semibold text-secondary"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />{result.message}</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="button" onClick={() => void q.refetch()} className="rounded-md bg-secondary px-4 py-2.5 text-sm font-semibold text-secondary-foreground hover:bg-secondary/90">Tekrar Dene</button>
+            <CallButton className="py-2.5 text-sm" />
+          </div>
+        </div>
+      )}
+
+      {!q.isFetching && result?.ok && <Result kargo={result.kargo} hareketler={result.hareketler} />}
+    </section>
+  );
+}
+
+function Result({ kargo, hareketler }: { kargo: Kargo; hareketler: Hareket[] }) {
+  return (
+    <div className="mt-6 space-y-6">
+      {kargo.iptal && (
+        <div role="alert" className="flex items-center gap-3 rounded-xl bg-destructive p-4 font-display text-lg font-extrabold text-destructive-foreground">
+          <Ban className="h-6 w-6 shrink-0" /> İptal Edildi
+          <span className="font-sans text-sm font-normal">Bu gönderi iptal edilmiştir. Ayrıntı için şubenizi arayın.</span>
+        </div>
+      )}
+      <article className="overflow-hidden rounded-xl border border-border bg-card">
+        <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 bg-secondary px-5 py-4 text-secondary-foreground">
+          <div className="min-w-0">
+            <p className="text-xs uppercase tracking-wider opacity-80">Kargo Özeti</p>
+            <p className="truncate font-display text-xl font-extrabold">{kargo.irsno}</p>
+          </div>
+          <span className={"rounded-full px-3 py-1.5 text-xs font-bold " + (kargo.iptal ? "bg-destructive text-destructive-foreground" : "bg-primary text-primary-foreground")}>
+            {kargo.iptal ? "İptal Edildi" : kargo.durum_metni}
+          </span>
+        </header>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-b border-dashed border-border p-5 md:grid-cols-3">
+          {summaryFields.map((f) => (
+            <div key={f.key} className="min-w-0">
+              <dt className="text-xs text-muted-foreground">{f.label}</dt>
+              <dd className="break-words font-semibold text-secondary">{kargo[f.key]}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="px-5 py-4">
+          <p className="text-xs text-muted-foreground">Durum</p>
+          <p className="font-semibold text-secondary">{kargo.durum_metni}</p>
+        </div>
+      </article>
+
+      <article className="rounded-xl border border-border bg-card p-5">
+        <h2 className="font-display text-xl font-bold text-secondary">Hareketler</h2>
+        {hareketler.length === 0 ? (
+          <p className="mt-3 text-sm text-muted-foreground">Bu gönderi için henüz hareket kaydı yok.</p>
+        ) : (
+          <ol className="mt-5 space-y-0">
+            {hareketler.map((h, i) => (
+              <li key={i} className="relative border-l-2 border-border pb-6 pl-6 last:border-transparent last:pb-0">
+                <span className="absolute -left-[9px] top-0 h-4 w-4 rounded-full border-2 border-card bg-primary" />
+                <p className="text-sm font-bold text-secondary">{h.kontrol_tarihi}</p>
+                <p className="mt-0.5 font-semibold">{h.transfer_sube}</p>
+                <dl className="mt-2 grid grid-cols-3 gap-3 text-xs">
+                  <div><dt className="text-muted-foreground">Kontrol Kodu</dt><dd className="font-semibold">{h.kontrol_kodu}</dd></div>
+                  <div><dt className="text-muted-foreground">Hareket Ref</dt><dd className="font-semibold">{h.hareket_ref}</dd></div>
+                  <div><dt className="text-muted-foreground">Teslimat Ref</dt><dd className="font-semibold">{h.tes_ref}</dd></div>
+                </dl>
+              </li>
+            ))}
+          </ol>
+        )}
+      </article>
+    </div>
+  );
+}

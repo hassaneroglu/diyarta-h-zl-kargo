@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as HizmetlerRouteImport } from './routes/hizmetler'
+import { Route as KargoTakipRouteImport } from './routes/kargo-takip'
+import { Route as KurumsalGirisRouteImport } from './routes/kurumsal-giris'
 import { Route as SubelerRouteImport } from './routes/subeler'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +25,16 @@ const HizmetlerRoute = HizmetlerRouteImport.update({
   path: '/hizmetler',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KargoTakipRoute = KargoTakipRouteImport.update({
+  id: '/kargo-takip',
+  path: '/kargo-takip',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KurumsalGirisRoute = KurumsalGirisRouteImport.update({
+  id: '/kurumsal-giris',
+  path: '/kurumsal-giris',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SubelerRoute = SubelerRouteImport.update({
   id: '/subeler',
   path: '/subeler',
@@ -32,30 +44,45 @@ const SubelerRoute = SubelerRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/hizmetler': typeof HizmetlerRoute
+  '/kargo-takip': typeof KargoTakipRoute
+  '/kurumsal-giris': typeof KurumsalGirisRoute
   '/subeler': typeof SubelerRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/hizmetler': typeof HizmetlerRoute
+  '/kargo-takip': typeof KargoTakipRoute
+  '/kurumsal-giris': typeof KurumsalGirisRoute
   '/subeler': typeof SubelerRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/hizmetler': typeof HizmetlerRoute
+  '/kargo-takip': typeof KargoTakipRoute
+  '/kurumsal-giris': typeof KurumsalGirisRoute
   '/subeler': typeof SubelerRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/hizmetler' | '/subeler'
+  fullPaths:
+    '/' | '/hizmetler' | '/kargo-takip' | '/kurumsal-giris' | '/subeler'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/hizmetler' | '/subeler'
-  id: '__root__' | '/' | '/hizmetler' | '/subeler'
+  to: '/' | '/hizmetler' | '/kargo-takip' | '/kurumsal-giris' | '/subeler'
+  id:
+    | '__root__'
+    | '/'
+    | '/hizmetler'
+    | '/kargo-takip'
+    | '/kurumsal-giris'
+    | '/subeler'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HizmetlerRoute: typeof HizmetlerRoute
+  KargoTakipRoute: typeof KargoTakipRoute
+  KurumsalGirisRoute: typeof KurumsalGirisRoute
   SubelerRoute: typeof SubelerRoute
 }
 
@@ -75,6 +102,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HizmetlerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/kargo-takip': {
+      id: '/kargo-takip'
+      path: '/kargo-takip'
+      fullPath: '/kargo-takip'
+      preLoaderRoute: typeof KargoTakipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kurumsal-giris': {
+      id: '/kurumsal-giris'
+      path: '/kurumsal-giris'
+      fullPath: '/kurumsal-giris'
+      preLoaderRoute: typeof KurumsalGirisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/subeler': {
       id: '/subeler'
       path: '/subeler'
@@ -88,6 +129,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   HizmetlerRoute: HizmetlerRoute,
+  KargoTakipRoute: KargoTakipRoute,
+  KurumsalGirisRoute: KurumsalGirisRoute,
   SubelerRoute: SubelerRoute,
 }
 export const routeTree = rootRouteImport

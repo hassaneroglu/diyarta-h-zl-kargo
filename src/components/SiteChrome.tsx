@@ -21,7 +21,9 @@ export function WhatsAppButton({ className = "", num, label = "WhatsApp ile Tekl
 const nav = [
   { to: "/", label: "Ana Sayfa" },
   { to: "/hizmetler", label: "Hizmetlerimiz" },
+  { to: "/kargo-takip", label: "Kargo Takip" },
   { to: "/subeler", label: "Şubeler & İletişim" },
+  { to: "/kurumsal-giris", label: "Kurumsal Giriş" },
 ] as const;
 
 export function Header() {
@@ -32,14 +34,14 @@ export function Header() {
           <span className="flex h-9 w-9 items-center justify-center rounded-md bg-secondary text-secondary-foreground"><Truck className="h-5 w-5" /></span>
           <span className="font-display text-xl font-extrabold tracking-tight text-secondary">DİYARTAŞ<span className="text-primary"> KARGO</span></span>
         </Link>
-        <nav className="hidden gap-6 md:flex">
+        <nav className="hidden gap-5 lg:flex">
           {nav.map((n) => (
             <Link key={n.to} to={n.to} activeOptions={{ exact: true }} className="text-sm font-semibold text-muted-foreground hover:text-secondary" activeProps={{ className: "text-secondary" }}>{n.label}</Link>
           ))}
         </nav>
         <CallButton className="hidden py-2 text-sm sm:inline-flex" />
       </div>
-      <nav className="flex justify-around border-t border-border py-2 text-xs font-semibold md:hidden">
+      <nav className="flex gap-5 overflow-x-auto whitespace-nowrap border-t border-border px-4 py-2 text-xs font-semibold lg:hidden">
         {nav.map((n) => <Link key={n.to} to={n.to} activeOptions={{ exact: true }} className="text-muted-foreground" activeProps={{ className: "text-primary" }}>{n.label}</Link>)}
       </nav>
     </header>

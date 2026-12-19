@@ -29,5 +29,6 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Cargo tracking goes through the `TrackingProvider` interface in src/lib/tracking.ts; swap the simulated provider for the Argem Deva DYS API without touching UI.
+- Cargo tracking: UI calls the `lookupKargo` server function (src/lib/tracking.functions.ts), which reads KARGO_API_URL/KARGO_API_KEY server-side; responses pass through `normalizeTracking` in src/lib/tracking.ts so the API key and raw payload never reach the browser.
+- Site photos are CDN assets under src/assets/gallery, resolved by number via src/lib/gallery.ts; add photos there, not in public/.
 - Call/WhatsApp/quote clicks fire `trackConversion()` (gtag/dataLayer) so Google Ads conversions can be wired via tag only.
