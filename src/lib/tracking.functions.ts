@@ -17,16 +17,19 @@ export const lookupKargo = createServerFn({ method: "GET" })
       console.error("kargo-takip: KARGO_API_URL / KARGO_API_KEY tanımlı değil");
       return { ok: false, status: 500, message: "Kargo takip servisi henüz yapılandırılmadı. Lütfen şubemizi arayın." };
     }
-    let res: Response;
-    try {
-      res = await fetch(`${base.replace(/\/+$/, "")}/api/kargo-takip?irsno=${encodeURIComponent(irsno)}`, {
-        headers: { "x-api-key": key, accept: "application/json" },
-        signal: AbortSignal.timeout(50000),
-      });
-    } catch (e) {
-      console.error("kargo-takip: sunucuya ulaşılamadı", e instanceof Error ? e.name : "hata");
-      return trackingError(502);
+    const url = `${base.replace(/\/+$/, "")}/api/kargo-takip?irsno=${encodeURIComponent(irsno)}`;
+    // Sunucu uykudayken (soğuk başlangıç) ilk istekler 502/503 dönebilir; uyanana kadar birkaç kez denenir.
+    let res: Response | undefined;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (attempt > 0) await new Promise((r) => setTimeout(r, 5000));
+      try {
+        res = await fetch(url, { headers: { "x-api-key": key, accept: "application/json" }, signal: AbortSignal.timeout(30000) });
+        if (![502, 503, 504].includes(res.status)) break;
+      } catch (e) {
+        console.error("kargo-takip: sunucuya ulaşılamadı", e instanceof Error ? e.name : "hata");
+      }
     }
+    if (!res) return trackingError(502);
     if (!res.ok) {
       console.error("kargo-takip: sağlayıcı durumu", res.status);
       return errorForUpstreamStatus(res.status);

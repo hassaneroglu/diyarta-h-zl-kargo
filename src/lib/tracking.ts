@@ -42,11 +42,12 @@ export function formatDate(v: unknown): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(s);
   if (!m) return s;
   const day = `${m[3]}.${m[2]}.${m[1]}`;
-  return m[4] && m[5] ? `${day} ${m[4]}:${m[5]}` : day;
+  return m[4] && m[5] && `${m[4]}:${m[5]}` !== "00:00" ? `${day} ${m[4]}:${m[5]}` : day;
 }
 
 const isTrue = (v: unknown) => v === true || v === 1 || v === "1" || (typeof v === "string" && v.toLowerCase() === "true");
 const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+const refNum = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" && /^\d+$/.test(v) ? Number(v) : null);
 const sortKey = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v : "");
 
 /** API yanıtını ({ kargo, hareketler }) arayüzün kullandığı düz yapıya çevirir. */
@@ -56,8 +57,13 @@ export function normalizeTracking(payload: unknown): TrackingResult {
   const k = asRecord(root["kargo"]);
   const rows = Array.isArray(root["hareketler"]) ? root["hareketler"].map(asRecord) : [];
   const hareketler = rows
-    .map((h, i) => ({ h, i, key: sortKey(h["kontrol_tarihi"]) }))
-    .sort((a, b) => (a.key && b.key ? a.key.localeCompare(b.key) || a.i - b.i : a.key ? -1 : b.key ? 1 : a.i - b.i))
+    .map((h, i) => ({ h, i, key: sortKey(h["kontrol_tarihi"]), ref: refNum(h["hareket_ref"]) }))
+    // Tarihe göre; tarih yoksa artan hareket numarasına göre (eskiden yeniye).
+    .sort((a, b) => {
+      if (a.key && b.key && a.key !== b.key) return a.key.localeCompare(b.key);
+      if (Boolean(a.key) !== Boolean(b.key)) return a.key ? -1 : 1;
+      return a.ref !== null && b.ref !== null && a.ref !== b.ref ? a.ref - b.ref : a.i - b.i;
+    })
     .map(({ h }) => ({
       hareket_ref: dash(h["hareket_ref"]), tes_ref: dash(h["tes_ref"]), transfer_sube: dash(h["transfer_sube"]),
       kontrol_kodu: dash(h["kontrol_kodu"]), kontrol_tarihi: formatDate(h["kontrol_tarihi"]),

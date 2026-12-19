@@ -121,24 +121,29 @@ function Result({ kargo, hareketler }: { kargo: Kargo; hareketler: Hareket[] }) 
       </article>
 
       <article className="rounded-xl border border-border bg-card p-5">
-        <h2 className="font-display text-xl font-bold text-secondary">Hareketler</h2>
+        <h2 className="font-display text-xl font-bold text-secondary">Hareketler <span className="text-sm font-semibold text-muted-foreground">({hareketler.length})</span></h2>
         {hareketler.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">Bu gönderi için henüz hareket kaydı yok.</p>
         ) : (
-          <ol className="mt-5 space-y-0">
-            {hareketler.map((h, i) => (
-              <li key={i} className="relative border-l-2 border-border pb-6 pl-6 last:border-transparent last:pb-0">
-                <span className="absolute -left-[9px] top-0 h-4 w-4 rounded-full border-2 border-card bg-primary" />
-                <p className="text-sm font-bold text-secondary">{h.kontrol_tarihi}</p>
-                <p className="mt-0.5 font-semibold">{h.transfer_sube}</p>
-                <dl className="mt-2 grid grid-cols-3 gap-3 text-xs">
-                  <div><dt className="text-muted-foreground">Kontrol Kodu</dt><dd className="font-semibold">{h.kontrol_kodu}</dd></div>
-                  <div><dt className="text-muted-foreground">Hareket Ref</dt><dd className="font-semibold">{h.hareket_ref}</dd></div>
-                  <div><dt className="text-muted-foreground">Teslimat Ref</dt><dd className="font-semibold">{h.tes_ref}</dd></div>
-                </dl>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-4 max-h-[32rem] overflow-auto rounded-lg border border-border">
+            <table className="w-full min-w-[36rem] text-left text-sm">
+              <thead className="sticky top-0 bg-secondary text-xs uppercase tracking-wide text-secondary-foreground">
+                <tr>{["#", "Kontrol Tarihi", "Transfer Şubesi", "Kontrol Kodu", "Hareket Ref", "Teslimat Ref"].map((h) => <th key={h} scope="col" className="px-3 py-2.5 font-semibold">{h}</th>)}</tr>
+              </thead>
+              <tbody>
+                {hareketler.map((h, i) => (
+                  <tr key={i} className="border-t border-border odd:bg-card even:bg-muted">
+                    <td className="px-3 py-2 font-semibold text-primary">{i + 1}</td>
+                    <td className="px-3 py-2 font-semibold text-secondary">{h.kontrol_tarihi}</td>
+                    <td className="px-3 py-2">{h.transfer_sube}</td>
+                    <td className="px-3 py-2">{h.kontrol_kodu}</td>
+                    <td className="px-3 py-2">{h.hareket_ref}</td>
+                    <td className="px-3 py-2">{h.tes_ref}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </article>
     </div>

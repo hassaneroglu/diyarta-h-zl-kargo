@@ -19,6 +19,10 @@ describe("kargo takip yanıtı", () => {
     expect(r.ok && r.hareketler.map((h) => h.hareket_ref)).toEqual(["a", "b", "c"]);
     expect(r.ok && r.hareketler[0]?.kontrol_tarihi).toBe("01.03.2026 08:30");
   });
+  it("tarihsiz hareketler hareket numarasına göre eskiden yeniye sıralanır", () => {
+    const r = normalizeTracking({ kargo: {}, hareketler: [{ hareket_ref: 71985 }, { hareket_ref: 71983 }, { hareket_ref: 71984 }] });
+    expect(r.ok && r.hareketler.map((h) => h.hareket_ref)).toEqual(["71983", "71984", "71985"]);
+  });
   it("tarih saat dilimi kaydırılmadan biçimlenir", () => {
     expect(formatDate("2026-12-19T23:45:00.000Z")).toBe("19.12.2026 23:45"); expect(formatDate("2026-12-19")).toBe("19.12.2026"); expect(formatDate("19/12/2026")).toBe("19/12/2026");
   });
