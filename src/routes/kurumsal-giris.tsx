@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Eye, EyeOff, Loader2, LockKeyhole, Truck } from "lucide-react";
+import { AlertTriangle, Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Checkbox } from "@/components/ui/checkbox";
 import { clearPortalCache, portalLogin, readSession, saveSession } from "@/lib/portal-session";
 
@@ -48,9 +49,8 @@ function KurumsalGiris() {
     <section className="bg-hero">
       <div className="mx-auto grid max-w-5xl gap-8 px-4 py-12 md:grid-cols-2 md:py-20">
         <div className="flex flex-col justify-center text-secondary-foreground">
-          <div className="flex items-center gap-3">
-            <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-primary text-primary-foreground"><Truck className="h-7 w-7" /></span>
-            <span className="font-display text-3xl font-extrabold tracking-tight">DİYARTAŞ<span className="text-primary"> KARGO</span></span>
+          <div className="w-fit rounded-lg bg-background p-4">
+            <BrandLogo className="w-80" />
           </div>
           <h1 className="mt-6 font-display text-4xl font-extrabold leading-tight">MÜŞTERİ GİRİŞ PORTALI</h1>
           <p className="mt-3 max-w-md opacity-85">Sözleşmeli kurumsal müşterilerimiz gönderilerini, tesellüm fişlerini ve teslimat evraklarını buradan takip eder. Tek bir gönderi sorgulamak için Kargo Takip sayfasını kullanabilirsiniz.</p>

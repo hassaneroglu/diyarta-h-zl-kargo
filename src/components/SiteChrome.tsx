@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Phone, MessageCircle, Truck } from "lucide-react";
+import { Phone, MessageCircle } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { cn } from "@/lib/utils";
 import { MAIN_PHONE, tel, wa, trackConversion } from "@/lib/site";
 
@@ -31,8 +32,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Link to="/" className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-secondary text-secondary-foreground"><Truck className="h-5 w-5" /></span>
-          <span className="font-display text-xl font-extrabold tracking-tight text-secondary">DİYARTAŞ<span className="text-primary"> KARGO</span></span>
+          <BrandLogo />
         </Link>
         <nav className="hidden gap-5 lg:flex">
           {nav.map((n) => (
@@ -53,7 +53,7 @@ export function Footer() {
     <footer className="bg-secondary pb-24 pt-12 text-secondary-foreground md:pb-12">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 md:grid-cols-3">
         <div>
-          <p className="font-display text-xl font-extrabold">DİYARTAŞ KARGO</p>
+          <div className="w-fit rounded-md bg-background p-3"><BrandLogo /></div>
           <p className="mt-2 text-sm opacity-80">75 yılı aşkın tecrübeyle İstanbul – Diyarbakır ve tüm Güneydoğu'ya güvenilir taşımacılık.</p>
         </div>
         <div className="text-sm opacity-90">
@@ -61,8 +61,8 @@ export function Footer() {
           <p className="mt-2">Diyarbakır: 0412 251 04 04</p><p>İstanbul Avrupa: 0212 693 03 21</p><p>İstanbul Anadolu: 0507 111 99 44</p><p>Şanlıurfa: 0542 447 54 54</p>
         </div>
         <div className="text-sm opacity-80">
-          <p><a href="https://diyartas.com" className="hover:underline">diyartas.com</a></p>
-          <p><a href="mailto:info@diyartas.com" className="hover:underline">info@diyartas.com</a></p>
+          <p><a href="https://diyartaskargo.com.tr" className="hover:underline">diyartaskargo.com.tr</a></p>
+          <p><a href="mailto:info@diyartaskargo.com.tr" className="hover:underline">info@diyartaskargo.com.tr</a></p>
           <p className="mt-2">© {new Date().getFullYear()} Diyartaş Kargo. Tüm hakları saklıdır.</p>
         </div>
       </div>

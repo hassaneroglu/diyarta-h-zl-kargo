@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ChevronLeft, ChevronRight, Columns3, Download, Eye, Image as ImageIcon, Loader2, LogOut, PackageCheck, PackageSearch, Search, Send, Settings, Truck, UserCheck } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight, Columns3, Download, Eye, Image as ImageIcon, Loader2, LogOut, PackageCheck, PackageSearch, Search, Send, Settings, UserCheck } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TesellumDialog, type TesellumTarget } from "@/components/portal/TesellumDialog";
@@ -75,10 +76,9 @@ function Portal() {
   return (
     <div className="min-h-screen bg-muted text-foreground lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
       <aside className="flex flex-col bg-secondary text-secondary-foreground lg:sticky lg:top-0 lg:h-screen">
-        <div className="flex items-center gap-3 px-4 py-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground"><Truck className="h-5 w-5" /></span>
+        <div className="px-4 py-4">
           <div className="min-w-0">
-            <p className="font-display text-lg font-extrabold leading-tight">DİYARTAŞ KARGO</p>
+            <div className="mb-2 w-fit rounded-md bg-background p-2"><BrandLogo /></div>
             <p className="text-[0.65rem] font-semibold tracking-wide opacity-75">KURUMSAL MÜŞTERİ PORTALI</p>
           </div>
         </div>
