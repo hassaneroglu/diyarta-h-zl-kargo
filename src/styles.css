@@ -32,6 +32,9 @@
 @theme inline {
   --font-sans: "Manrope", system-ui, sans-serif;
   --font-display: "Archivo", system-ui, sans-serif;
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-foreground: var(--whatsapp-foreground);
   --radius-sm: calc(var(--radius) - 4px);
@@ -92,6 +95,9 @@
   --muted-foreground: oklch(0.5 0.03 260);
   --accent: oklch(0.95 0.02 27);
   --accent-foreground: oklch(0.27 0.09 262);
+  --success: oklch(0.5 0.14 150);
+  --warning: oklch(0.66 0.18 52);
+  --warning-foreground: oklch(0.42 0.12 55);
   --whatsapp: oklch(0.62 0.17 150);
   --whatsapp-foreground: oklch(0.99 0 0);
   --shadow-elegant: 0 20px 40px -15px oklch(0.2 0.08 262 / 0.45);
@@ -125,8 +131,11 @@
   --card-foreground: oklch(0.984 0.003 247.858);
   --popover: oklch(0.208 0.042 265.755);
   --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
+  --primary: oklch(0.62 0.21 27);
+  --primary-foreground: oklch(0.99 0 0);
+  --success: oklch(0.74 0.16 150);
+  --warning: oklch(0.78 0.16 65);
+  --warning-foreground: oklch(0.86 0.12 75);
   --secondary: oklch(0.279 0.041 260.031);
   --secondary-foreground: oklch(0.984 0.003 247.858);
   --muted: oklch(0.279 0.041 260.031);
@@ -167,3 +176,15 @@
 @utility bg-hero { background-image: var(--gradient-hero); }
 @utility bg-hero-overlay { background-image: var(--gradient-hero-overlay); }
 @utility shadow-elegant { box-shadow: var(--shadow-elegant); }
+
+/* Tesellüm fişi yazdırma görünümü: yalnızca açık fiş penceresi, açık renklerle basılır. */
+@media print {
+  body:has(.print-dialog) > *:not(:has(.print-dialog)):not(.print-dialog) { display: none !important; }
+  .print-dialog {
+    position: static !important; inset: auto !important; transform: none !important; translate: none !important; animation: none !important; transition: none !important; max-height: none !important; max-width: none !important;
+    width: 100% !important; overflow: visible !important; box-shadow: none !important; border: 0 !important; padding: 0 !important;
+  }
+  .print-dialog, .print-dialog * { color: #000 !important; background: #fff !important; border-color: #999 !important; }
+  .print-dialog > button, .print-dialog .no-print { display: none !important; }
+  .print-dialog .fis-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}

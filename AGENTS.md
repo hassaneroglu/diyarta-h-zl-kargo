@@ -32,3 +32,4 @@ use the editor.
 - Cargo tracking: UI calls the `lookupKargo` server function (src/lib/tracking.functions.ts), which reads KARGO_API_URL/KARGO_API_KEY server-side; responses pass through `normalizeTracking` in src/lib/tracking.ts so the API key and raw payload never reach the browser.
 - Site photos are CDN assets under src/assets/gallery, resolved by number via src/lib/gallery.ts; add photos there, not in public/.
 - Call/WhatsApp/quote clicks fire `trackConversion()` (gtag/dataLayer) so Google Ads conversions can be wired via tag only.
+- Corporate portal: the browser only calls the `/api/kurumsal-portal` server route (action=giris|sorgula|tesellum|evrak), which adds the API key server-side and forwards the client's bearer token; the upstream API is the auth boundary, so `/portal` is `ssr: false` with a storage-based redirect only. Pure helpers live in src/lib/portal.ts, browser session/API calls in src/lib/portal-session.ts.

@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as HizmetlerRouteImport } from './routes/hizmetler'
 import { Route as KargoTakipRouteImport } from './routes/kargo-takip'
 import { Route as KurumsalGirisRouteImport } from './routes/kurumsal-giris'
+import { Route as PortalRouteImport } from './routes/portal'
 import { Route as SubelerRouteImport } from './routes/subeler'
+import { Route as ApiKurumsalPortalRouteImport } from './routes/api/kurumsal-portal'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,9 +37,19 @@ const KurumsalGirisRoute = KurumsalGirisRouteImport.update({
   path: '/kurumsal-giris',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortalRoute = PortalRouteImport.update({
+  id: '/portal',
+  path: '/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SubelerRoute = SubelerRouteImport.update({
   id: '/subeler',
   path: '/subeler',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiKurumsalPortalRoute = ApiKurumsalPortalRouteImport.update({
+  id: '/api/kurumsal-portal',
+  path: '/api/kurumsal-portal',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -46,14 +58,18 @@ export interface FileRoutesByFullPath {
   '/hizmetler': typeof HizmetlerRoute
   '/kargo-takip': typeof KargoTakipRoute
   '/kurumsal-giris': typeof KurumsalGirisRoute
+  '/portal': typeof PortalRoute
   '/subeler': typeof SubelerRoute
+  '/api/kurumsal-portal': typeof ApiKurumsalPortalRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/hizmetler': typeof HizmetlerRoute
   '/kargo-takip': typeof KargoTakipRoute
   '/kurumsal-giris': typeof KurumsalGirisRoute
+  '/portal': typeof PortalRoute
   '/subeler': typeof SubelerRoute
+  '/api/kurumsal-portal': typeof ApiKurumsalPortalRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -61,21 +77,38 @@ export interface FileRoutesById {
   '/hizmetler': typeof HizmetlerRoute
   '/kargo-takip': typeof KargoTakipRoute
   '/kurumsal-giris': typeof KurumsalGirisRoute
+  '/portal': typeof PortalRoute
   '/subeler': typeof SubelerRoute
+  '/api/kurumsal-portal': typeof ApiKurumsalPortalRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/hizmetler' | '/kargo-takip' | '/kurumsal-giris' | '/subeler'
+    | '/'
+    | '/hizmetler'
+    | '/kargo-takip'
+    | '/kurumsal-giris'
+    | '/portal'
+    | '/subeler'
+    | '/api/kurumsal-portal'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/hizmetler' | '/kargo-takip' | '/kurumsal-giris' | '/subeler'
+  to:
+    | '/'
+    | '/hizmetler'
+    | '/kargo-takip'
+    | '/kurumsal-giris'
+    | '/portal'
+    | '/subeler'
+    | '/api/kurumsal-portal'
   id:
     | '__root__'
     | '/'
     | '/hizmetler'
     | '/kargo-takip'
     | '/kurumsal-giris'
+    | '/portal'
     | '/subeler'
+    | '/api/kurumsal-portal'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -83,7 +116,9 @@ export interface RootRouteChildren {
   HizmetlerRoute: typeof HizmetlerRoute
   KargoTakipRoute: typeof KargoTakipRoute
   KurumsalGirisRoute: typeof KurumsalGirisRoute
+  PortalRoute: typeof PortalRoute
   SubelerRoute: typeof SubelerRoute
+  ApiKurumsalPortalRoute: typeof ApiKurumsalPortalRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,11 +151,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KurumsalGirisRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/portal': {
+      id: '/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof PortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/subeler': {
       id: '/subeler'
       path: '/subeler'
       fullPath: '/subeler'
       preLoaderRoute: typeof SubelerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/kurumsal-portal': {
+      id: '/api/kurumsal-portal'
+      path: '/api/kurumsal-portal'
+      fullPath: '/api/kurumsal-portal'
+      preLoaderRoute: typeof ApiKurumsalPortalRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -131,7 +180,9 @@ const rootRouteChildren: RootRouteChildren = {
   HizmetlerRoute: HizmetlerRoute,
   KargoTakipRoute: KargoTakipRoute,
   KurumsalGirisRoute: KurumsalGirisRoute,
+  PortalRoute: PortalRoute,
   SubelerRoute: SubelerRoute,
+  ApiKurumsalPortalRoute: ApiKurumsalPortalRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
