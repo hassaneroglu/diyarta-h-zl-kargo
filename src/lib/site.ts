@@ -1,3 +1,5 @@
+import { canTrack } from "./consent";
+
 export const MAIN_PHONE = "0412 251 04 04";
 export const WHATSAPP = "905016009355";
 export const tel = (p: string) => `tel:${p.replace(/\s/g, "").replace(/^0/, "+90")}`;
@@ -7,9 +9,13 @@ export const waFromPhone = (p: string) => "90" + p.replace(/\s/g, "").replace(/^
 
 /** Google Ads dönüşüm izleme: gtag yüklüyse olay gönderir. */
 export function trackConversion(kind: "call" | "whatsapp" | "quote" | "tracking") {
-  const w = window as unknown as { gtag?: (...a: unknown[]) => void; dataLayer?: unknown[] };
-  w.gtag?.("event", "conversion_" + kind);
-  w.dataLayer?.push({ event: "conversion_" + kind });
+  // Pazarlama onayı yoksa hiçbir dönüşüm olayı gönderilmez.
+  void canTrack("advertising").then((ok) => {
+    if (!ok) return;
+    const w = window as unknown as { gtag?: (...a: unknown[]) => void; dataLayer?: unknown[] };
+    w.gtag?.("event", "conversion_" + kind);
+    w.dataLayer?.push({ event: "conversion_" + kind });
+  });
 }
 
 export const branches = [
@@ -27,3 +33,11 @@ export const branchPhones = [
   { name: "İstanbul Anadolu", phones: ["0507 111 99 44", "0538 242 41 18"] },
   { name: "Şanlıurfa", phones: ["0542 447 54 54", "0541 312 91 90"] },
 ];
+
+/** Veri sorumlusu (çerez politikası ve KVKK aydınlatma metni). */
+export const COMPANY = {
+  title: "SUR DİYAR TAŞIMACILIK KARGO LOJİSTİK SAN. VE TİC. LTD. ŞTİ.",
+  address: "Bağlar / Eski Buğday Pazarı, Diyarbakır",
+  email: "info@diyartaskargo.com.tr",
+  phone: MAIN_PHONE,
+};

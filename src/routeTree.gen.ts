@@ -10,9 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CerezPolitikasiRouteImport } from './routes/cerez-politikasi'
 import { Route as HizmetlerRouteImport } from './routes/hizmetler'
 import { Route as KargoTakipRouteImport } from './routes/kargo-takip'
 import { Route as KurumsalGirisRouteImport } from './routes/kurumsal-giris'
+import { Route as KvkkAydinlatmaRouteImport } from './routes/kvkk-aydinlatma'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as SubelerRouteImport } from './routes/subeler'
 import { Route as ApiKurumsalPortalRouteImport } from './routes/api/kurumsal-portal'
@@ -20,6 +22,11 @@ import { Route as ApiKurumsalPortalRouteImport } from './routes/api/kurumsal-por
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CerezPolitikasiRoute = CerezPolitikasiRouteImport.update({
+  id: '/cerez-politikasi',
+  path: '/cerez-politikasi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HizmetlerRoute = HizmetlerRouteImport.update({
@@ -35,6 +42,11 @@ const KargoTakipRoute = KargoTakipRouteImport.update({
 const KurumsalGirisRoute = KurumsalGirisRouteImport.update({
   id: '/kurumsal-giris',
   path: '/kurumsal-giris',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KvkkAydinlatmaRoute = KvkkAydinlatmaRouteImport.update({
+  id: '/kvkk-aydinlatma',
+  path: '/kvkk-aydinlatma',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortalRoute = PortalRouteImport.update({
@@ -55,18 +67,22 @@ const ApiKurumsalPortalRoute = ApiKurumsalPortalRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/hizmetler': typeof HizmetlerRoute
   '/kargo-takip': typeof KargoTakipRoute
   '/kurumsal-giris': typeof KurumsalGirisRoute
+  '/kvkk-aydinlatma': typeof KvkkAydinlatmaRoute
   '/portal': typeof PortalRoute
   '/subeler': typeof SubelerRoute
   '/api/kurumsal-portal': typeof ApiKurumsalPortalRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/hizmetler': typeof HizmetlerRoute
   '/kargo-takip': typeof KargoTakipRoute
   '/kurumsal-giris': typeof KurumsalGirisRoute
+  '/kvkk-aydinlatma': typeof KvkkAydinlatmaRoute
   '/portal': typeof PortalRoute
   '/subeler': typeof SubelerRoute
   '/api/kurumsal-portal': typeof ApiKurumsalPortalRoute
@@ -74,9 +90,11 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/cerez-politikasi': typeof CerezPolitikasiRoute
   '/hizmetler': typeof HizmetlerRoute
   '/kargo-takip': typeof KargoTakipRoute
   '/kurumsal-giris': typeof KurumsalGirisRoute
+  '/kvkk-aydinlatma': typeof KvkkAydinlatmaRoute
   '/portal': typeof PortalRoute
   '/subeler': typeof SubelerRoute
   '/api/kurumsal-portal': typeof ApiKurumsalPortalRoute
@@ -85,27 +103,33 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/cerez-politikasi'
     | '/hizmetler'
     | '/kargo-takip'
     | '/kurumsal-giris'
+    | '/kvkk-aydinlatma'
     | '/portal'
     | '/subeler'
     | '/api/kurumsal-portal'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/cerez-politikasi'
     | '/hizmetler'
     | '/kargo-takip'
     | '/kurumsal-giris'
+    | '/kvkk-aydinlatma'
     | '/portal'
     | '/subeler'
     | '/api/kurumsal-portal'
   id:
     | '__root__'
     | '/'
+    | '/cerez-politikasi'
     | '/hizmetler'
     | '/kargo-takip'
     | '/kurumsal-giris'
+    | '/kvkk-aydinlatma'
     | '/portal'
     | '/subeler'
     | '/api/kurumsal-portal'
@@ -113,9 +137,11 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CerezPolitikasiRoute: typeof CerezPolitikasiRoute
   HizmetlerRoute: typeof HizmetlerRoute
   KargoTakipRoute: typeof KargoTakipRoute
   KurumsalGirisRoute: typeof KurumsalGirisRoute
+  KvkkAydinlatmaRoute: typeof KvkkAydinlatmaRoute
   PortalRoute: typeof PortalRoute
   SubelerRoute: typeof SubelerRoute
   ApiKurumsalPortalRoute: typeof ApiKurumsalPortalRoute
@@ -128,6 +154,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cerez-politikasi': {
+      id: '/cerez-politikasi'
+      path: '/cerez-politikasi'
+      fullPath: '/cerez-politikasi'
+      preLoaderRoute: typeof CerezPolitikasiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hizmetler': {
@@ -149,6 +182,13 @@ declare module '@tanstack/react-router' {
       path: '/kurumsal-giris'
       fullPath: '/kurumsal-giris'
       preLoaderRoute: typeof KurumsalGirisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kvkk-aydinlatma': {
+      id: '/kvkk-aydinlatma'
+      path: '/kvkk-aydinlatma'
+      fullPath: '/kvkk-aydinlatma'
+      preLoaderRoute: typeof KvkkAydinlatmaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portal': {
@@ -177,9 +217,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CerezPolitikasiRoute: CerezPolitikasiRoute,
   HizmetlerRoute: HizmetlerRoute,
   KargoTakipRoute: KargoTakipRoute,
   KurumsalGirisRoute: KurumsalGirisRoute,
+  KvkkAydinlatmaRoute: KvkkAydinlatmaRoute,
   PortalRoute: PortalRoute,
   SubelerRoute: SubelerRoute,
   ApiKurumsalPortalRoute: ApiKurumsalPortalRoute,

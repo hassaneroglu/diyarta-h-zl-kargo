@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Phone, MessageCircle } from "lucide-react";
+import { openCookieSettings } from "@/components/CookieConsent";
 import { BrandLogo } from "@/components/BrandLogo";
 import { cn } from "@/lib/utils";
 import { MAIN_PHONE, tel, wa, trackConversion } from "@/lib/site";
@@ -66,6 +67,11 @@ export function Footer() {
           <p className="mt-2">© {new Date().getFullYear()} Diyartaş Kargo. Tüm hakları saklıdır.</p>
         </div>
       </div>
+      <nav aria-label="Yasal bağlantılar" className="mx-auto mt-8 flex max-w-6xl flex-wrap gap-x-6 gap-y-2 border-t border-secondary-foreground/20 px-4 pt-6 text-sm">
+        <Link to="/cerez-politikasi" className="underline-offset-4 hover:underline">Çerez Politikası</Link>
+        <Link to="/kvkk-aydinlatma" className="underline-offset-4 hover:underline">KVKK Aydınlatma Metni</Link>
+        <button type="button" onClick={openCookieSettings} className="underline-offset-4 hover:underline">Çerez Tercihleri</button>
+      </nav>
     </footer>
   );
 }

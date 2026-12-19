@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -83,6 +83,9 @@ function KurumsalGiris() {
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{login.error.message}
             </p>
           )}
+          <p className="mt-5 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
+            Giriş yaparken paylaştığınız bilgiler <Link to="/kvkk-aydinlatma" className="font-semibold text-secondary underline underline-offset-2">KVKK Aydınlatma Metni</Link> kapsamında işlenir. Oturumunuz için tarayıcınızda tutulan kayıtlar <Link to="/cerez-politikasi" className="font-semibold text-secondary underline underline-offset-2">Çerez Politikası</Link>'nda açıklanmıştır.
+          </p>
         </form>
       </div>
     </section>

@@ -12,6 +12,8 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { Header, Footer, MobileActionBar } from "@/components/SiteChrome";
+import { CookieConsent } from "@/components/CookieConsent";
+import { CONSENT_DEFAULTS_SCRIPT } from "@/lib/consent-defaults";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -99,6 +101,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Manrope:wght@400;600;700&display=swap" },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
+    // İlk betik: onay varsayılanları her etiketten önce ayarlanır. Sonradan eklenen etiketler defer ile yüklenir.
+    scripts: [{ children: CONSENT_DEFAULTS_SCRIPT }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -132,6 +136,7 @@ function RootComponent() {
       <main className="min-h-[60vh]"><Outlet /></main>
       {!inPortal && <Footer />}
       {!inPortal && <MobileActionBar />}
+      <CookieConsent aboveActionBar={!inPortal} />
       <Toaster />
     </QueryClientProvider>
   );

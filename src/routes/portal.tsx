@@ -1,3 +1,4 @@
+import { openCookieSettings } from "@/components/CookieConsent";
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -300,6 +301,7 @@ function Ayarlar({ musteri, settings, onChange }: { musteri: Musteri; settings: 
         <Choice label="Tema Modu" value={settings.tema} onChange={(tema) => onChange({ ...settings, tema })} options={[{ value: "acik", label: "Açık" }, { value: "koyu", label: "Koyu" }]} />
         <Choice label="Yazı Boyutu" value={settings.yazi} onChange={(yazi) => onChange({ ...settings, yazi })} options={[{ value: "kucuk", label: "Küçük" }, { value: "orta", label: "Orta" }, { value: "buyuk", label: "Büyük" }]} />
         <p className="text-xs text-muted-foreground">Seçimleriniz bu cihazda saklanır ve yalnızca portal ekranlarında geçerlidir.</p>
+        <button type="button" onClick={openCookieSettings} className="w-fit text-sm font-semibold underline underline-offset-2">Çerez Tercihleri</button>
       </section>
       <section className="rounded-xl border border-border bg-card p-5">
         <h2 className="text-sm font-bold">Hesap Bilgileri</h2>
