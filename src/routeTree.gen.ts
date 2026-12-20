@@ -17,7 +17,6 @@ import { Route as KurumsalGirisRouteImport } from './routes/kurumsal-giris'
 import { Route as KvkkAydinlatmaRouteImport } from './routes/kvkk-aydinlatma'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as SubelerRouteImport } from './routes/subeler'
-import { Route as ApiKurumsalPortalRouteImport } from './routes/api/kurumsal-portal'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -59,11 +58,6 @@ const SubelerRoute = SubelerRouteImport.update({
   path: '/subeler',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiKurumsalPortalRoute = ApiKurumsalPortalRouteImport.update({
-  id: '/api/kurumsal-portal',
-  path: '/api/kurumsal-portal',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -74,7 +68,6 @@ export interface FileRoutesByFullPath {
   '/kvkk-aydinlatma': typeof KvkkAydinlatmaRoute
   '/portal': typeof PortalRoute
   '/subeler': typeof SubelerRoute
-  '/api/kurumsal-portal': typeof ApiKurumsalPortalRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -85,7 +78,6 @@ export interface FileRoutesByTo {
   '/kvkk-aydinlatma': typeof KvkkAydinlatmaRoute
   '/portal': typeof PortalRoute
   '/subeler': typeof SubelerRoute
-  '/api/kurumsal-portal': typeof ApiKurumsalPortalRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -97,7 +89,6 @@ export interface FileRoutesById {
   '/kvkk-aydinlatma': typeof KvkkAydinlatmaRoute
   '/portal': typeof PortalRoute
   '/subeler': typeof SubelerRoute
-  '/api/kurumsal-portal': typeof ApiKurumsalPortalRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -110,7 +101,6 @@ export interface FileRouteTypes {
     | '/kvkk-aydinlatma'
     | '/portal'
     | '/subeler'
-    | '/api/kurumsal-portal'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -121,7 +111,6 @@ export interface FileRouteTypes {
     | '/kvkk-aydinlatma'
     | '/portal'
     | '/subeler'
-    | '/api/kurumsal-portal'
   id:
     | '__root__'
     | '/'
@@ -132,7 +121,6 @@ export interface FileRouteTypes {
     | '/kvkk-aydinlatma'
     | '/portal'
     | '/subeler'
-    | '/api/kurumsal-portal'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -144,7 +132,6 @@ export interface RootRouteChildren {
   KvkkAydinlatmaRoute: typeof KvkkAydinlatmaRoute
   PortalRoute: typeof PortalRoute
   SubelerRoute: typeof SubelerRoute
-  ApiKurumsalPortalRoute: typeof ApiKurumsalPortalRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -205,13 +192,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubelerRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/kurumsal-portal': {
-      id: '/api/kurumsal-portal'
-      path: '/api/kurumsal-portal'
-      fullPath: '/api/kurumsal-portal'
-      preLoaderRoute: typeof ApiKurumsalPortalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -224,18 +204,7 @@ const rootRouteChildren: RootRouteChildren = {
   KvkkAydinlatmaRoute: KvkkAydinlatmaRoute,
   PortalRoute: PortalRoute,
   SubelerRoute: SubelerRoute,
-  ApiKurumsalPortalRoute: ApiKurumsalPortalRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -1,9 +1,9 @@
 /** Portal oturumu (tarayıcı): yalnızca olay işleyicilerinde, useEffect'te veya ssr:false rotalarda çağrılır. */
 import type { QueryClient } from "@tanstack/react-query";
+import { apiFetch } from "./kargo-api";
 import { PORTAL_ERRORS, asRecord, extractList, parseLogin, type PortalList, type PortalSession } from "./portal";
 
 const KEY = "diyartas-portal-oturum";
-const API = "/api/kurumsal-portal";
 
 function stores(): Storage[] {
   const out: Storage[] = [];
@@ -42,18 +42,40 @@ export class PortalError extends Error {
   constructor(readonly status: number, message: string) { super(message); this.name = "PortalError"; }
 }
 
-async function call(query: Record<string, string>, init: RequestInit): Promise<Response> {
-  let res: Response;
-  try {
-    res = await fetch(`${API}?${new URLSearchParams(query).toString()}`, init);
-  } catch {
-    throw new PortalError(502, PORTAL_ERRORS[502]);
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const REF = /^\d{1,12}$/;
+
+/** Eski /api/kurumsal-portal ara katmanının yaptığı denetimler artık burada, tarayıcıda yapılır. */
+function pathFor(query: Record<string, string>): string {
+  const { action, ref = "", ...rest } = query;
+  if (action === "giris") return "/kurumsal/giris";
+  if (action === "sorgula") {
+    const out = new URLSearchParams();
+    for (const [k, v] of Object.entries(rest)) {
+      if (!v) continue;
+      if ((k === "baslangic" || k === "bitis") && !DATE.test(v)) throw new PortalError(400, PORTAL_ERRORS[400]);
+      out.set(k, k === "limit" ? String(Math.min(100, Math.max(1, Number(v) || 100))) : v);
+    }
+    return `/kurumsal/sorgula?${out.toString()}`;
   }
-  if (res.ok) return res;
+  if ((action === "tesellum" || action === "evrak") && REF.test(ref)) return `/kurumsal/${action}/${ref}`;
+  throw new PortalError(400, PORTAL_ERRORS[400]);
+}
+
+async function call(query: Record<string, string>, init: RequestInit): Promise<Response> {
+  const res = await apiFetch(pathFor(query), init, 4000);
+  if (!res) throw new PortalError(502, PORTAL_ERRORS[502]);
+  if (res.status === 429) throw new PortalError(429, "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.");
+  if (res.ok) {
+    if (query["action"] === "evrak" && !/^image\/(jpeg|png|gif|webp)\b/i.test(res.headers.get("content-type") ?? "")) {
+      throw new PortalError(502, PORTAL_ERRORS[502]);
+    }
+    return res;
+  }
   let message = PORTAL_ERRORS[res.status === 400 || res.status === 401 || res.status === 404 || res.status === 500 ? res.status : 502];
   try {
     const text = asRecord(await res.json())["error"];
-    if (typeof text === "string" && text) message = text;
+    if (typeof text === "string" && text.trim() && text.length <= 200) message = text.trim();
   } catch { /* hazır mesaj */ }
   throw new PortalError(res.status, message);
 }

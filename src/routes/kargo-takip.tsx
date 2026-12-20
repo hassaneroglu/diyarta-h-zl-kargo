@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { AlertTriangle, Loader2, PackageSearch, Ban, PackageCheck, Truck, MapPin } from "lucide-react";
 import { TrackingForm } from "@/components/TrackingWidget";
 import { CallButton } from "@/components/SiteChrome";
-import { lookupKargo } from "@/lib/tracking.functions";
+import { lookupKargo } from "@/lib/tracking.client";
 import { trackingError, type Kargo, type TrackingResult } from "@/lib/tracking";
 
 export const Route = createFileRoute("/kargo-takip")({
@@ -38,10 +37,9 @@ const summaryFields: { key: Exclude<keyof Kargo, "iptal" | "durum_metni">; label
 
 function KargoTakip() {
   const { irsno } = Route.useSearch();
-  const lookup = useServerFn(lookupKargo);
   const q = useQuery({
     queryKey: ["kargo-takip", irsno ?? ""],
-    queryFn: () => lookup({ data: { irsno: irsno ?? "" } }),
+    queryFn: () => lookupKargo(irsno ?? ""),
     enabled: Boolean(irsno),
     retry: false,
     staleTime: (query) => (query.state.data?.ok ? 60_000 : 0),
