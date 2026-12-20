@@ -14,7 +14,7 @@ const consentHead = (): Plugin => ({
 
 export default defineConfig({
   base: "/demo/",
-  define: { "process.env": "{}" },
+  define: { "process.env": "{}", "import.meta.env.VITE_STATIC_SPA": JSON.stringify("1") },
   plugins: [
     tanstackRouter({ target: "react", autoCodeSplitting: true, routesDirectory: "./src/routes", generatedRouteTree: "./src/routeTree.gen.ts" }),
     react(),

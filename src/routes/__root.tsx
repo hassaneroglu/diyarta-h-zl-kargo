@@ -110,7 +110,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+// Sectorlink statik derlemesinde uygulama index.html içindeki #root'a bağlanır. Orada <html>/<body>
+// yeniden çizilirse React tıklama olaylarında sonsuz döngüye girip sayfayı kilitler; bu yüzden
+// statik derlemede kabuk yalnızca içeriği döndürür.
+const STATIC_SPA = import.meta.env.VITE_STATIC_SPA === "1";
+
 function RootShell({ children }: { children: ReactNode }) {
+  if (STATIC_SPA) return <>{children}</>;
   return (
     <html lang="tr">
       <head>
