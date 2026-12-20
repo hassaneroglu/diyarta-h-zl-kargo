@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { AlertTriangle, Loader2, PackageSearch, Ban } from "lucide-react";
+import { AlertTriangle, Loader2, PackageSearch, Ban, PackageCheck, Truck, MapPin } from "lucide-react";
 import { TrackingForm } from "@/components/TrackingWidget";
 import { CallButton } from "@/components/SiteChrome";
 import { lookupKargo } from "@/lib/tracking.functions";
-import { trackingError, type Kargo, type Hareket, type TrackingResult } from "@/lib/tracking";
+import { trackingError, type Kargo, type TrackingResult } from "@/lib/tracking";
 
 export const Route = createFileRoute("/kargo-takip")({
   validateSearch: (search: Record<string, unknown>): { irsno?: string } => {
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/kargo-takip")({
   },
   head: () => ({ meta: [
     { title: "Kargo Takip | Diyartaş Kargo" },
-    { name: "description", content: "İrsaliye veya takip numaranızla Diyartaş Kargo gönderinizin güncel durumunu ve hareketlerini anında sorgulayın." },
+    { name: "description", content: "İrsaliye veya takip numaranızla Diyartaş Kargo gönderinizin özetini ve durum zaman çizelgesini görüntüleyin." },
     { property: "og:title", content: "Diyartaş Kargo – Kargo Takip" },
     { property: "og:description", content: "İrsaliye numaranızla gönderinizin durumunu anında öğrenin." },
     { property: "og:type", content: "website" },
@@ -82,12 +82,17 @@ function KargoTakip() {
         </div>
       )}
 
-      {!q.isFetching && result?.ok && <Result kargo={result.kargo} hareketler={result.hareketler} />}
+      {!q.isFetching && result?.ok && <Result kargo={result.kargo} />}
     </section>
   );
 }
 
-function Result({ kargo, hareketler }: { kargo: Kargo; hareketler: Hareket[] }) {
+function Result({ kargo }: { kargo: Kargo }) {
+  const steps = [
+    { title: "Kabul / Çıkış", icon: PackageCheck, detail: kargo.gonderen_sube, extra: kargo.tarih },
+    { title: "Transfer / Araçta", icon: Truck, detail: kargo.hat_adi, extra: kargo.plaka !== "-" ? `Plaka: ${kargo.plaka}` : null },
+    { title: "Varış / Teslimat", icon: MapPin, detail: kargo.alici_sube, extra: kargo.durum_metni },
+  ];
   return (
     <div className="mt-6 space-y-6">
       {kargo.iptal && (
@@ -121,30 +126,23 @@ function Result({ kargo, hareketler }: { kargo: Kargo; hareketler: Hareket[] }) 
       </article>
 
       <article className="rounded-xl border border-border bg-card p-5">
-        <h2 className="font-display text-xl font-bold text-secondary">Hareketler <span className="text-sm font-semibold text-muted-foreground">({hareketler.length})</span></h2>
-        {hareketler.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">Bu gönderi için henüz hareket kaydı yok.</p>
-        ) : (
-          <div className="mt-4 max-h-[32rem] overflow-auto rounded-lg border border-border">
-            <table className="w-full min-w-[36rem] text-left text-sm">
-              <thead className="sticky top-0 bg-secondary text-xs uppercase tracking-wide text-secondary-foreground">
-                <tr>{["#", "Kontrol Tarihi", "Transfer Şubesi", "Kontrol Kodu", "Hareket Ref", "Teslimat Ref"].map((h) => <th key={h} scope="col" className="px-3 py-2.5 font-semibold">{h}</th>)}</tr>
-              </thead>
-              <tbody>
-                {hareketler.map((h, i) => (
-                  <tr key={i} className="border-t border-border odd:bg-card even:bg-muted">
-                    <td className="px-3 py-2 font-semibold text-primary">{i + 1}</td>
-                    <td className="px-3 py-2 font-semibold text-secondary">{h.kontrol_tarihi}</td>
-                    <td className="px-3 py-2">{h.transfer_sube}</td>
-                    <td className="px-3 py-2">{h.kontrol_kodu}</td>
-                    <td className="px-3 py-2">{h.hareket_ref}</td>
-                    <td className="px-3 py-2">{h.tes_ref}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <h2 className="font-display text-xl font-bold text-secondary">Kargo Durum Zaman Çizelgesi</h2>
+        <ol className="mt-6" aria-label="Kargo durum aşamaları">
+          {steps.map((step, i) => (
+            <li key={step.title} className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4 pb-6 last:pb-0">
+              {i < steps.length - 1 && <span aria-hidden="true" className="absolute top-10 bottom-0 left-5 border-l-2 border-border" />}
+              <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-accent text-primary">
+                <step.icon aria-hidden="true" className="h-5 w-5" />
+              </span>
+              <div className="min-w-0 pt-1">
+                <h3 className="font-display font-bold text-secondary">{step.title}</h3>
+                <p className="mt-1 break-words text-sm font-semibold text-secondary">{step.detail}</p>
+                {step.extra && <p className="mt-1 break-words text-sm text-muted-foreground">{step.extra}</p>}
+                {i === 2 && kargo.iptal && <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-destructive px-3 py-1 text-xs font-bold text-destructive-foreground"><Ban aria-hidden="true" className="h-3.5 w-3.5" />İptal</span>}
+              </div>
+            </li>
+          ))}
+        </ol>
       </article>
     </div>
   );

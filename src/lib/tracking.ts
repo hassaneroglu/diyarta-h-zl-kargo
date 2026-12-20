@@ -45,7 +45,7 @@ export function formatDate(v: unknown): string {
   return m[4] && m[5] && `${m[4]}:${m[5]}` !== "00:00" ? `${day} ${m[4]}:${m[5]}` : day;
 }
 
-const isTrue = (v: unknown) => v === true || v === 1 || v === "1" || (typeof v === "string" && v.toLowerCase() === "true");
+const isTrue = (v: unknown) => v === true || v === 1 || v === "1" || v === "E" || (typeof v === "string" && v.toLowerCase() === "true");
 const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const refNum = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" && /^\d+$/.test(v) ? Number(v) : null);
 const sortKey = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v : "");

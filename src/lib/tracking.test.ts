@@ -14,6 +14,12 @@ describe("kargo takip yanıtı", () => {
     expect(r.ok && r.kargo.iptal).toBe(true);
     expect(r.ok && r.hareketler).toEqual([]);
   });
+  it("iptal E ise iptal rozeti için işaretlenir, H ise işaretlenmez", () => {
+    for (const [iptal, expected] of [["E", true], ["H", false]] as const) {
+      const r = normalizeTracking({ kargo: { iptal } });
+      expect(r.ok && r.kargo.iptal).toBe(expected);
+    }
+  });
   it("hareketler kronolojik sıralanır", () => {
     const r = normalizeTracking({ kargo: {}, hareketler: [{ hareket_ref: "b", kontrol_tarihi: "2026-03-02T10:00:00" }, { hareket_ref: "c", kontrol_tarihi: null }, { hareket_ref: "a", kontrol_tarihi: "2026-03-01T08:30:00" }] });
     expect(r.ok && r.hareketler.map((h) => h.hareket_ref)).toEqual(["a", "b", "c"]);
