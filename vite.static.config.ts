@@ -39,6 +39,11 @@ DirectoryIndex index.html
 RewriteEngine On
 RewriteBase ${base}
 
+# HTTP isteklerini aynı adresin HTTPS sürümüne kalıcı olarak yönlendir
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
 # Eski şubeler sayfası kalıcı olarak yeni adrese yönlenir
 RewriteRule ^page1\\.html$ ${base}subeler [R=301,L]
 
