@@ -3,6 +3,8 @@
  * `lookupKargo` sunucu fonksiyonunu (tracking.functions.ts) kullanır; API anahtarı tarayıcıya inmez.
  */
 export const SAMPLE_IRSNO = "T3400163001/130";
+const IRSNO_VALID = /^[A-Za-z0-9/\-. ]{3,40}$/;
+export const isValidIrsno = (irsno: string) => IRSNO_VALID.test(irsno);
 
 export type Kargo = {
   tasirno: string; irsno: string; tarih: string; gonderen_sube: string; alici_sube: string;

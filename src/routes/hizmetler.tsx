@@ -1,14 +1,10 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { Warehouse, Network, Home, Truck } from "lucide-react";
 import { CallButton, WhatsAppButton } from "@/components/SiteChrome";
 
 export const Route = createFileRoute("/hizmetler")({
-  head: () => ({ meta: [
-    { title: "Hizmetlerimiz | Diyartaş Kargo" },
-    { name: "description", content: "İstanbul – Diyarbakır ambar ve parsiyel taşımacılık, Güneydoğu dağıtım ağı, adresten alma, komple araç ve kurumsal nakliyat." },
-    { property: "og:title", content: "Diyartaş Kargo Hizmetleri" },
-    { property: "og:description", content: "Ambar, parsiyel, adrese teslim, komple araç ve kurumsal taşımacılık." },
-  ] }),
+  head: () => pageHead("/hizmetler"),
   component: Services,
 });
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react";
@@ -7,14 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { clearPortalCache, portalLogin, readSession, saveSession } from "@/lib/portal-session";
 
 export const Route = createFileRoute("/kurumsal-giris")({
-  head: () => ({ meta: [
-    { title: "Kurumsal Giriş | Diyartaş Kargo" },
-    { name: "description", content: "Diyartaş Kargo Müşteri Giriş Portalı: müşteri kodunuz ve şifrenizle giriş yapın." },
-    { property: "og:title", content: "Diyartaş Kargo – Müşteri Giriş Portalı" },
-    { property: "og:description", content: "Sözleşmeli kurumsal müşterilerimiz için giriş ekranı." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
+  head: () => pageHead("/kurumsal-giris"),
   component: KurumsalGiris,
 });
 

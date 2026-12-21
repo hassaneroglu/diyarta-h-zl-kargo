@@ -1,25 +1,22 @@
+import { pageHead } from "@/lib/seo";
+import { IS_STATIC } from "@/lib/runtime";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { openCookieSettings } from "@/components/CookieConsent";
 import { CompanyCard, LegalPage, LegalSection } from "@/components/LegalPage";
 
 export const Route = createFileRoute("/cerez-politikasi")({
-  head: () => ({ meta: [
-    { title: "Çerez Politikası | Diyartaş Kargo" },
-    { name: "description", content: "Diyartaş Kargo sitesinde kullanılan zorunlu çerezler, portal oturum kayıtları, analitik ve pazarlama tercihleri." },
-    { property: "og:title", content: "Çerez Politikası | Diyartaş Kargo" },
-    { property: "og:description", content: "Sitemizde tarayıcınızda hangi kayıtların, ne amaçla tutulduğunu açıklıyoruz." },
-    { property: "og:type", content: "article" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
+  head: () => pageHead("/cerez-politikasi"),
   component: CerezPolitikasi,
 });
 
-const rows = [
+const allRows = [
   { name: "Barındırma çerezi", kind: "Çerez", purpose: "Barındırma sağlayıcımız kesinlikle gerekli tek bir çerez yerleştirir. Yüklediğiniz her sayfanın sitenin aynı sürümünden gelmesini sağlar. Sizinle ilgili hiçbir bilgi içermez.", life: "7 gün içinde sona erer" },
   { name: "diyartas-portal-oturum", kind: "localStorage (“Beni Hatırla” seçiliyse) veya sessionStorage", purpose: "Kurumsal portal oturumunuzu açık tutar: oturum anahtarı (token) ile müşteri kodu, firma adı, şube ve dönem bilgisi.", life: "“Çıkış Yap”a basana kadar; “Beni Hatırla” seçili değilse sekme kapanınca silinir" },
   { name: "diyartas-portal-ayarlar", kind: "localStorage", purpose: "Portalda seçtiğiniz tema (açık/koyu) ve yazı boyutunu hatırlar.", life: "Siz silene kadar" },
   { name: "cookie_consent_analytics, cookie_consent_advertising", kind: "localStorage", purpose: "Analitik ve pazarlama için verdiğiniz çerez tercihini hatırlar.", life: "Reddettiyseniz 6 ay, kabul ettiyseniz 12 ay" },
 ] as const;
+// Barındırma çerezi ve Lovable analitiği yalnızca Lovable üzerinde yayınlanan sürümde vardır.
+const rows = IS_STATIC ? allRows.filter((r) => r.name !== "Barındırma çerezi") : allRows;
 
 function CerezPolitikasi() {
   return (
@@ -47,10 +44,21 @@ function CerezPolitikasi() {
       </LegalSection>
 
       <LegalSection title="3. Analitik">
+        {IS_STATIC ? (
+          <p>Ziyaret istatistikleri yalnızca “Analitik Çerezler” tercihini açmanız hâlinde, aşağıda açıklanan Google Analytics ile tutulur. Tercih kapalıyken sitede analitik ölçümü yapılmaz. Tarayıcınız Global Privacy Control sinyali gönderiyorsa ölçüm hiçbir zaman çalışmaz.</p>
+        ) : (
+          <>
         <p>Ziyaret istatistikleri için Lovable'ın analitik hizmetini kullanıyoruz. Bu hizmet çerez kullanmaz, cihazınıza hiçbir şey kaydetmez, IP adresinizi saklamaz ve sizi tanımlamaz. Lovable bu verileri bizim adımıza toplar. Verileri nasıl işlediği <a href="https://lovable.dev/privacy" target="_blank" rel="noopener">Lovable'ın gizlilik politikasında</a> açıklanmıştır.</p>
         <p>Kaydedilenler: ziyaret edilen sayfalar, ziyaretçinin siteye nereden geldiği, ülkesi, tarayıcısı, işletim sistemi ve cihaz türü, sitede kalma süresi, sayfaların yüklenme hızı, hatalar ve tıklanan düğme ile bağlantılar. Ayrıntılı veriler 90 gün, günlük özetler bir yıl saklanır.</p>
         <p>Tıklamaları yalnızca siz kabul ettikten sonra kaydederiz. Tarayıcınız Global Privacy Control sinyali gönderiyorsa tıklamaları hiçbir zaman kaydetmeyiz. Tercihiniz tarayıcınızda, reddettiyseniz 6 ay, kabul ettiyseniz 12 ay saklanır.</p>
         <p>Temel ziyaret istatistiklerini, çerez bandında ne seçerseniz seçin her ziyaretçi için sayarız: ziyaret edilen sayfalar, sayfada kalma süresi, sayfa hızı ve hatalar. Bu işlem çerez kullanmaz ve sizi tanımlamaz.</p>
+          </>
+        )}
+      </LegalSection>
+
+      <LegalSection title="3.1. Google Analytics">
+        <p>“Analitik Çerezler” tercihini açarsanız Google Analytics 4 (ölçüm kimliği G-S6C4PP9MYG) çalışır. Bu hizmet Google tarafından sağlanır ve tarayıcınıza <strong>_ga</strong> ile <strong>_ga_S6C4PP9MYG</strong> çerezlerini yerleştirir (2 yıla kadar saklanır). Ziyaret edilen sayfalar ile teklif formu gönderimi, WhatsApp ve telefon bağlantısı tıklamaları ölçülür; bu veriler Google'a aktarılır.</p>
+        <p>Tercihi açmadığınız sürece Google Analytics betiği yüklenmez ve bu çerezler yerleştirilmez. Tercihinizi sonradan kapatırsanız ölçüm durdurulur.</p>
       </LegalSection>
 
       <LegalSection title="4. Pazarlama ve Reklam Çerezleri">

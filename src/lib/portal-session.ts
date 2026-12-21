@@ -1,6 +1,8 @@
 /** Portal oturumu (tarayıcı): yalnızca olay işleyicilerinde, useEffect'te veya ssr:false rotalarda çağrılır. */
 import type { QueryClient } from "@tanstack/react-query";
-import { PORTAL_ERRORS, asRecord, extractList, parseLogin, type PortalList, type PortalSession } from "./portal";
+import { fetchPublic, publicPortalPath, TOO_MANY_REQUESTS } from "./kargo-api";
+import { IS_STATIC } from "./runtime";
+import { LOGIN_FAILED, PORTAL_ERRORS, asRecord, extractList, parseLogin, type PortalList, type PortalSession } from "./portal";
 
 const KEY = "diyartas-portal-oturum";
 const API = "/api/kurumsal-portal";
@@ -42,18 +44,32 @@ export class PortalError extends Error {
   constructor(readonly status: number, message: string) { super(message); this.name = "PortalError"; }
 }
 
-async function call(query: Record<string, string>, init: RequestInit): Promise<Response> {
-  let res: Response;
-  try {
-    res = await fetch(`${API}?${new URLSearchParams(query).toString()}`, init);
-  } catch {
-    throw new PortalError(502, PORTAL_ERRORS[502]);
+/** Statik derlemede doğrudan herkese açık servis ucuna, aksi halde sitenin kendi sunucu ucuna gider. */
+async function send(query: Record<string, string>, init: RequestInit): Promise<Response | null> {
+  if (IS_STATIC) {
+    const path = publicPortalPath(query);
+    if (!path) throw new PortalError(400, PORTAL_ERRORS[400]);
+    return fetchPublic(path, init, 4000);
   }
-  if (res.ok) return res;
-  let message = PORTAL_ERRORS[res.status === 400 || res.status === 401 || res.status === 404 || res.status === 500 ? res.status : 502];
+  try {
+    return await fetch(`${API}?${new URLSearchParams(query).toString()}`, init);
+  } catch {
+    return null;
+  }
+}
+
+async function call(query: Record<string, string>, init: RequestInit): Promise<Response> {
+  const res = await send(query, init);
+  if (!res) throw new PortalError(502, PORTAL_ERRORS[502]);
+  if (res.status === 429) throw new PortalError(429, TOO_MANY_REQUESTS);
+  if (res.ok) {
+    if (IS_STATIC && query["action"] === "evrak" && !/^image\//i.test(res.headers.get("content-type") ?? "")) throw new PortalError(502, PORTAL_ERRORS[502]);
+    return res;
+  }
+  let message = res.status === 401 && query["action"] === "giris" ? LOGIN_FAILED : PORTAL_ERRORS[res.status === 400 || res.status === 401 || res.status === 404 || res.status === 500 ? res.status : 502];
   try {
     const text = asRecord(await res.json())["error"];
-    if (typeof text === "string" && text) message = text;
+    if (typeof text === "string" && text.trim() && text.length <= 200) message = text.trim();
   } catch { /* hazır mesaj */ }
   throw new PortalError(res.status, message);
 }

@@ -67,7 +67,7 @@ export function CookieConsent({ aboveActionBar }: { aboveActionBar: boolean }) {
         <div ref={panel} role="region" aria-label="Çerez tercihleri" className={cn("fixed inset-x-0 z-50 border-t border-border bg-background shadow-elegant", aboveActionBar ? "bottom-[65px] md:bottom-0" : "bottom-0")}>
           <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
             <p className="min-w-0 text-sm leading-relaxed text-foreground">
-              Ziyaretleri kimliğinizi belirlemeden sayıyoruz. Kabul ederseniz tıklamaları da ölçeriz. Bu, siteyi geliştirmemize ve reklamlarımızı ölçmemize yardımcı olur.{" "}
+              Kabul ederseniz Google Analytics ile sayfa ziyaretlerini ve tıklamaları ölçeriz. Bu, siteyi geliştirmemize ve reklamlarımızı ölçmemize yardımcı olur.{" "}
               <Link to="/cerez-politikasi" className="font-semibold text-secondary underline underline-offset-2">Çerez Politikası</Link>{" · "}
               <Link to="/kvkk-aydinlatma" className="font-semibold text-secondary underline underline-offset-2">KVKK Aydınlatma Metni</Link>
             </p>
@@ -103,7 +103,7 @@ export function CookieConsent({ aboveActionBar }: { aboveActionBar: boolean }) {
             <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 p-4">
               <div className="min-w-0">
                 <p id="cerez-analitik" className="font-semibold text-secondary">Analitik Çerezler</p>
-                <p className="mt-1 text-sm text-muted-foreground">Analitik, Lovable tarafından sağlanır. Ziyaretleri kimliğinizi belirlemeden sayıyoruz. Açarsanız tıklamaları da ölçeriz.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Açarsanız Google Analytics çalışır: ziyaret edilen sayfalar ile teklif, WhatsApp ve telefon tıklamaları ölçülür.</p>
               </div>
               <Switch aria-labelledby="cerez-analitik" disabled={gpc} checked={!gpc && switches.analytics} onCheckedChange={(v) => setSwitches((s) => ({ ...s, analytics: v }))} />
             </li>

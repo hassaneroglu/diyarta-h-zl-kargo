@@ -59,7 +59,7 @@ export function Footer() {
         </div>
         <div className="text-sm opacity-90">
           <p className="font-semibold">Hızlı İletişim</p>
-          <p className="mt-2">Diyarbakır: 0412 251 04 04</p><p>İstanbul Avrupa: 0212 693 03 21</p><p>İstanbul Anadolu: 0507 111 99 44</p><p>Şanlıurfa: 0542 447 54 54</p>
+          <p className="mt-2">Diyarbakır: 0412 251 04 04</p><p>İstanbul Avrupa: 0212 693 03 21</p><p>İstanbul Anadolu: 0538 242 41 18</p><p>Şanlıurfa: 0542 447 54 54</p>
         </div>
         <div className="text-sm opacity-80">
           <p><a href="https://diyartaskargo.com.tr" className="hover:underline">diyartaskargo.com.tr</a></p>

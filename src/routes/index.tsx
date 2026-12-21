@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShieldCheck, Truck, Clock, MapPin, Award, Package, Warehouse, Home, Network, Building2, ArrowRight, Phone } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -13,14 +14,7 @@ export const Route = createFileRoute("/")({
     const g = search["galeri"];
     return g === "tir" || g === "depo" ? { galeri: g } : {};
   },
-  head: () => ({ meta: [
-    { title: "Diyartaş Kargo | İstanbul – Diyarbakır Ambar ve Kargo Taşımacılığı" },
-    { name: "description", content: "75 yılı aşkın tecrübe. İstanbul – Diyarbakır ambar, parsiyel ve adrese teslim kargo. Kargo takip, hızlı fiyat teklifi ve kurye çağır." },
-    { property: "og:title", content: "Diyartaş Kargo – 75 Yıllık Güvenilir Taşımacılık" },
-    { property: "og:description", content: "İstanbul – Diyarbakır ve tüm Güneydoğu'ya hızlı, güvenli kargo. Hemen teklif alın." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
+  head: () => pageHead("/"),
   component: Index,
 });
 

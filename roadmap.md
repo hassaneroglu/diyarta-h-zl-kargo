@@ -6,3 +6,6 @@
 - [x] Tesellüm fişi penceresi (Yazdır, Takip No Kopyala, Kapat, kartlar, teslimat evrakı: Büyüt / İndir)
 - [x] Ayarlar: koyu/açık tema, yazı boyutu (kalıcı)
 - [ ] Gerçek müşteri hesabıyla uçtan uca deneme — site sahibinin kendi hesabıyla denemesi bekleniyor
+- [x] Kök dizin için statik derleme (`bun run build:static`), .htaccess, sayfaya özel başlık etiketleri
+- [x] Teklif formu → WhatsApp, GA4 (G-S6C4PP9MYG) ve olaylar, Anadolu telefonu 0538
+- [ ] Dosyaların kök dizine yüklenmesi ve alan adında canlı deneme — site sahibinde

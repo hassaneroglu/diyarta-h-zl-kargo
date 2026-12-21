@@ -17,6 +17,8 @@ import { CONSENT_DEFAULTS_SCRIPT } from "@/lib/consent-defaults";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { initAnalytics } from "../lib/analytics";
+import { IS_STATIC } from "../lib/runtime";
 
 function NotFoundComponent() {
   return (
@@ -84,14 +86,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      // Statik derlemede charset, viewport, yazı tipleri ve onay betiği static-site/index.html içindedir.
+      ...(IS_STATIC ? [] : [{ charSet: "utf-8" }, { name: "viewport", content: "width=device-width, initial-scale=1" }]),
       { title: "Diyartaş Kargo" },
       { name: "description", content: "İstanbul – Diyarbakır ambar ve kargo taşımacılığı." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [
+    links: IS_STATIC ? [] : [
       {
         rel: "stylesheet",
         href: appCss,
@@ -102,9 +104,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
     // İlk betik: onay varsayılanları her etiketten önce ayarlanır. Sonradan eklenen etiketler defer ile yüklenir.
-    scripts: [{ children: CONSENT_DEFAULTS_SCRIPT }],
+    scripts: IS_STATIC ? [] : [{ children: CONSENT_DEFAULTS_SCRIPT }],
   }),
-  shellComponent: RootShell,
+  ...(IS_STATIC ? {} : { shellComponent: RootShell }),
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,
@@ -128,9 +130,12 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   // Kurumsal portal kendi menüsüyle tam ekran çalışır; site üst/alt bilgisi orada gösterilmez.
   const inPortal = useRouterState({ select: (s) => s.location.pathname.startsWith("/portal") });
+  useEffect(() => initAnalytics(), []);
 
   return (
     <QueryClientProvider client={queryClient}>
+      {/* Statik derlemede <html> kabuğu yoktur; sayfa başlıkları buradan <head> içine taşınır. */}
+      {IS_STATIC && <HeadContent />}
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       {!inPortal && <Header />}
       <main className="min-h-[60vh]"><Outlet /></main>

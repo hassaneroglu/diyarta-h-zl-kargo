@@ -1,16 +1,10 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CompanyCard, LegalPage, LegalSection } from "@/components/LegalPage";
 import { COMPANY } from "@/lib/site";
 
 export const Route = createFileRoute("/kvkk-aydinlatma")({
-  head: () => ({ meta: [
-    { title: "KVKK Aydınlatma Metni | Diyartaş Kargo" },
-    { name: "description", content: "Diyartaş Kargo'nun 6698 sayılı Kanun kapsamında kişisel verileri işleme amaçları, aktarımı ve ilgili kişi hakları." },
-    { property: "og:title", content: "KVKK Aydınlatma Metni | Diyartaş Kargo" },
-    { property: "og:description", content: "Kişisel verilerinizin hangi amaçlarla işlendiği ve haklarınızı nasıl kullanabileceğiniz." },
-    { property: "og:type", content: "article" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
+  head: () => pageHead("/kvkk-aydinlatma"),
   component: KvkkAydinlatma,
 });
 

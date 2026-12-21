@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { AlertTriangle, Loader2, PackageSearch, Ban, PackageCheck, Truck, MapPin } from "lucide-react";
 import { TrackingForm } from "@/components/TrackingWidget";
 import { CallButton } from "@/components/SiteChrome";
-import { lookupKargo } from "@/lib/tracking.functions";
+import { lookupTracking } from "@/lib/kargo-lookup";
+import { pageHead } from "@/lib/seo";
 import { trackingError, type Kargo, type TrackingResult } from "@/lib/tracking";
 
 export const Route = createFileRoute("/kargo-takip")({
@@ -13,14 +13,7 @@ export const Route = createFileRoute("/kargo-takip")({
     const s = typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "";
     return s ? { irsno: s.slice(0, 40) } : {};
   },
-  head: () => ({ meta: [
-    { title: "Kargo Takip | Diyartaş Kargo" },
-    { name: "description", content: "İrsaliye veya takip numaranızla Diyartaş Kargo gönderinizin özetini ve durum zaman çizelgesini görüntüleyin." },
-    { property: "og:title", content: "Diyartaş Kargo – Kargo Takip" },
-    { property: "og:description", content: "İrsaliye numaranızla gönderinizin durumunu anında öğrenin." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
+  head: () => pageHead("/kargo-takip"),
   component: KargoTakip,
 });
 
@@ -38,10 +31,9 @@ const summaryFields: { key: Exclude<keyof Kargo, "iptal" | "durum_metni">; label
 
 function KargoTakip() {
   const { irsno } = Route.useSearch();
-  const lookup = useServerFn(lookupKargo);
   const q = useQuery({
     queryKey: ["kargo-takip", irsno ?? ""],
-    queryFn: () => lookup({ data: { irsno: irsno ?? "" } }),
+    queryFn: () => lookupTracking(irsno ?? ""),
     enabled: Boolean(irsno),
     retry: false,
     staleTime: (query) => (query.state.data?.ok ? 60_000 : 0),

@@ -1,14 +1,10 @@
+import { pageHead } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { MapPin, Phone, MessageCircle, Navigation } from "lucide-react";
 import { branches, tel, wa, waFromPhone, mapUrl, trackConversion } from "@/lib/site";
 
 export const Route = createFileRoute("/subeler")({
-  head: () => ({ meta: [
-    { title: "Şubelerimiz & İletişim | Diyartaş Kargo" },
-    { name: "description", content: "Diyarbakır Merkez, İstanbul Avrupa, İstanbul Anadolu ve Şanlıurfa şubelerimizin adres ve telefonları. Tek tıkla arayın, yol tarifi alın." },
-    { property: "og:title", content: "Diyartaş Kargo Şubeleri" },
-    { property: "og:description", content: "Diyarbakır, İstanbul ve Şanlıurfa şubelerimize tek tıkla ulaşın." },
-  ] }),
+  head: () => pageHead("/subeler"),
   component: Branches,
 });
 

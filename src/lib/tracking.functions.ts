@@ -1,16 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { errorForUpstreamStatus, normalizeTracking, trackingError, type TrackingResult } from "./tracking";
+import { errorForUpstreamStatus, isValidIrsno, normalizeTracking, trackingError, type TrackingResult } from "./tracking";
 
 const input = z.object({ irsno: z.string() });
-const VALID = /^[A-Za-z0-9/\-. ]{3,40}$/;
 
 /** Kargo takip sorgusu: API adresi ve anahtarı yalnızca sunucuda okunur. */
 export const lookupKargo = createServerFn({ method: "GET" })
   .inputValidator((d) => input.parse(d))
   .handler(async ({ data }): Promise<TrackingResult> => {
     const irsno = data.irsno.trim();
-    if (!VALID.test(irsno)) return trackingError(400);
+    if (!isValidIrsno(irsno)) return trackingError(400);
     const base = process.env["KARGO_API_URL"];
     const key = process.env["KARGO_API_KEY"];
     if (!base || !key) {

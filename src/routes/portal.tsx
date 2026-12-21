@@ -1,5 +1,6 @@
 import { openCookieSettings } from "@/components/CookieConsent";
 import { useEffect, useMemo, useState } from "react";
+import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ChevronLeft, ChevronRight, Columns3, Download, Eye, Image as ImageIcon, Loader2, LogOut, PackageCheck, PackageSearch, Search, Send, Settings, UserCheck } from "lucide-react";
@@ -28,15 +29,7 @@ export const Route = createFileRoute("/portal")({
     if (typeof durum === "string" && DURUMLAR.some((d) => d === durum)) out.durum = durum;
     return out;
   },
-  head: () => ({ meta: [
-    { title: "Kurumsal Müşteri Portalı | Diyartaş Kargo" },
-    { name: "description", content: "Diyartaş Kargo kurumsal müşterileri için gönderi sorgulama, tesellüm fişi ve teslimat evrakı ekranı." },
-    { property: "og:title", content: "Diyartaş Kargo – Kurumsal Müşteri Portalı" },
-    { property: "og:description", content: "Kurumsal müşteriler için gönderi sorgulama ekranı." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-    { name: "robots", content: "noindex" },
-  ] }),
+  head: () => pageHead("/portal"),
   component: Portal,
 });
 
