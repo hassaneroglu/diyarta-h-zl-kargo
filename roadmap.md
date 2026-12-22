@@ -8,4 +8,6 @@
 - [ ] Gerçek müşteri hesabıyla uçtan uca deneme — site sahibinin kendi hesabıyla denemesi bekleniyor
 - [x] Kök dizin için statik derleme (`bun run build:static`), .htaccess, sayfaya özel başlık etiketleri
 - [x] Teklif formu → WhatsApp, GA4 (G-S6C4PP9MYG) ve olaylar, Anadolu telefonu 0538
-- [ ] Dosyaların kök dizine yüklenmesi ve alan adında canlı deneme — site sahibinde
+- [x] Önceki dosyaların kök dizine yüklenmesi — site sahibi yükledi
+- [x] Ana hat / Şanlıurfa güncellemesi: 29 test, yedi sayfa/yenileme, mobil bağlantılar ve onay kontrollü GA4 olayları
+- [ ] Yeni telefon paketinin Sectorlink kök dizinine yüklenmesi — site sahibinde

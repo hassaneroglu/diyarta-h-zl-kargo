@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildQuoteMessage, quoteWhatsAppUrl } from "./quote";
 import { GA_EVENTS, GA_MEASUREMENT_ID } from "./analytics";
 import { publicPortalPath } from "./kargo-api";
-import { branches, tel } from "./site";
+import { branchPhones, branches, COMPANY, MAIN_PHONE, tel, wa, WHATSAPP, waFromPhone } from "./site";
 import { PAGES, seoTags } from "./seo";
 
 const form = {
@@ -11,9 +11,9 @@ const form = {
 };
 
 describe("teklif formu → WhatsApp", () => {
-  it("tüm alanları Türkçe mesaja yazar ve 905016009355 hattına yönlendirir", () => {
+  it("tüm alanları Türkçe mesaja yazar ve 905538151315 hattına yönlendirir", () => {
     const url = quoteWhatsAppUrl(form);
-    expect(url.startsWith("https://wa.me/905016009355?text=")).toBe(true);
+    expect(url.startsWith("https://wa.me/905538151315?text=")).toBe(true);
     const text = new URL(url).searchParams.get("text");
     expect(text).toBe(buildQuoteMessage(form));
     for (const part of ["Çıkış ili: İstanbul", "Çıkış ilçesi: Tuzla", "Varış ili: Diyarbakır", "Yük tipi: Palet", "Ağırlık / Desi: 250 kg", "Ad Soyad: Ali Veli", "Telefon: 0532 000 00 00", "Not: Acil & kırılacak"]) {
@@ -35,6 +35,34 @@ describe("GA4", () => {
     expect(GA_EVENTS.quote).toBe("generate_lead");
     expect(GA_EVENTS.whatsapp).toBe("whatsapp_click");
     expect(GA_EVENTS.call).toBe("phone_click");
+  });
+});
+
+describe("site geneli telefon kuralları", () => {
+  it("ana arama ve WhatsApp hattını yeni numaraya yönlendirir", () => {
+    expect(MAIN_PHONE).toBe("0553 815 13 15");
+    expect(tel(MAIN_PHONE)).toBe("tel:+905538151315");
+    expect(COMPANY.phone).toBe(MAIN_PHONE);
+    expect(WHATSAPP).toBe("905538151315");
+    expect(new URL(wa()).pathname).toBe("/905538151315");
+  });
+  it("Şanlıurfa ana hattını günceller ve ikinci hattı korur", () => {
+    const urfa = branches.find((b) => b.name === "Şanlıurfa Şubesi");
+    expect(urfa?.phones).toEqual(["0542 447 54 39", "0541 312 91 90"]);
+    expect(tel(urfa?.phones[0] ?? "")).toBe("tel:+905424475439");
+    expect(tel(urfa?.phones[1] ?? "")).toBe("tel:+905413129190");
+    expect(waFromPhone(urfa?.mobile ?? "")).toBe("905424475439");
+    expect(branchPhones.find((b) => b.name === "Şanlıurfa")?.phones).toEqual(urfa?.phones);
+  });
+  it("Diyarbakır şube ve ana sayfa numaralarını değiştirmez", () => {
+    const diyar = branches.find((b) => b.name === "Diyarbakır Merkez");
+    expect(diyar?.phones).toEqual(["0412 251 04 04", "0501 600 93 55"]);
+    expect(diyar?.mobile).toBe("0501 600 93 55");
+    expect(branchPhones.find((b) => b.name === "Diyarbakır")?.phones).toEqual(["0501 600 93 55", "0533 263 99 55"]);
+  });
+  it("İstanbul Avrupa sabit hattını korur", () => {
+    expect(branches.find((b) => b.name === "İstanbul Avrupa Şubesi")?.phones[0]).toBe("0212 693 03 21");
+    expect(tel("0212 693 03 21")).toBe("tel:+902126930321");
   });
 });
 

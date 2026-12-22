@@ -59,7 +59,8 @@ export function Footer() {
         </div>
         <div className="text-sm opacity-90">
           <p className="font-semibold">Hızlı İletişim</p>
-          <p className="mt-2">Diyarbakır: 0412 251 04 04</p><p>İstanbul Avrupa: 0212 693 03 21</p><p>İstanbul Anadolu: 0538 242 41 18</p><p>Şanlıurfa: 0542 447 54 54</p>
+          <p className="mt-2">Ana İletişim: <a href={tel(MAIN_PHONE)} onClick={() => trackConversion("call")} className="hover:underline">{MAIN_PHONE}</a></p>
+          <p>Diyarbakır: 0412 251 04 04</p><p>İstanbul Avrupa: 0212 693 03 21</p><p>İstanbul Anadolu: 0538 242 41 18</p><p>Şanlıurfa: <a href={tel("0542 447 54 39")} onClick={() => trackConversion("call")} className="hover:underline">0542 447 54 39</a> / <a href={tel("0541 312 91 90")} onClick={() => trackConversion("call")} className="hover:underline">0541 312 91 90</a></p>
         </div>
         <div className="text-sm opacity-80">
           <p><a href="https://diyartaskargo.com.tr" className="hover:underline">diyartaskargo.com.tr</a></p>
