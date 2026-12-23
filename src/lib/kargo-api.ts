@@ -4,7 +4,7 @@
  */
 import { errorForUpstreamStatus, isValidIrsno, normalizeTracking, trackingError, type TrackingResult } from "./tracking";
 
-export const PUBLIC_API_BASE = (import.meta.env.VITE_KARGO_API_BASE ?? "https://api.diyartaskargo.com.tr/public").replace(/\/+$/, "");
+export const PUBLIC_API_BASE = "https://api.diyartaskargo.com.tr/public";
 export const TRACKING_API_URL = "https://api.diyartaskargo.com.tr/public/kargo-takip";
 export const TOO_MANY_REQUESTS = "Çok fazla sorgu yapıldı. Lütfen bir dakika sonra tekrar deneyin.";
 

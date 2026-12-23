@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { fetchPublic } from "@/lib/kargo-api";
 import { LOGIN_FAILED, PORTAL_ERRORS, PORTAL_TIPS, asRecord, extractList, parseLogin, type PortalErrorStatus } from "@/lib/portal";
 
 /**
- * Kurumsal portal vekil ucu: API adresi/anahtarı yalnızca burada okunur, tarayıcıdan gelen
+ * Kurumsal portal vekil ucu: yalnızca Sectorlink public servislerini kullanır, tarayıcıdan gelen
  * `Authorization: Bearer <token>` başlığı sağlayıcıya aynen iletilir. Yetki denetimini sağlayıcı yapar.
  */
 const NO_STORE = { "cache-control": "private, no-store" };
@@ -21,29 +22,14 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 type Upstream = { method: "GET" | "POST"; auth?: string; body?: string; accept?: string };
 
-/** Sunucu uykudayken (soğuk başlangıç) 502/503/504 dönebilir; uyanana kadar birkaç kez denenir. */
+/** Statik site ve önizleme aynı Sectorlink servisini, aynı bearer doğrulamasıyla kullanır. */
 async function upstream(path: string, opts: Upstream): Promise<Response | null> {
-  const base = process.env["KARGO_API_URL"];
-  const key = process.env["KARGO_API_KEY"];
-  if (!base || !key) {
-    console.error("kurumsal-portal: KARGO_API_URL / KARGO_API_KEY tanımlı değil");
-    return null;
-  }
-  const headers: Record<string, string> = { "x-api-key": key, accept: opts.accept ?? "application/json" };
+  const headers: Record<string, string> = { accept: opts.accept ?? "application/json" };
   if (opts.auth) headers["authorization"] = opts.auth;
   if (opts.body) headers["content-type"] = "application/json";
-  const url = `${base.replace(/\/+$/, "")}${path}`;
-  let res: Response | undefined;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    if (attempt > 0) await new Promise((r) => setTimeout(r, 4000));
-    try {
-      res = await fetch(url, { method: opts.method, headers, signal: AbortSignal.timeout(20000), ...(opts.body ? { body: opts.body } : {}) });
-      if (![502, 503, 504].includes(res.status)) break;
-    } catch (e) {
-      console.error("kurumsal-portal: sunucuya ulaşılamadı", e instanceof Error ? e.name : "hata");
-    }
-  }
-  return res ?? null;
+  return fetchPublic(path.replace(/^\/api\//, "/"), {
+    method: opts.method, headers, ...(opts.body ? { body: opts.body } : {}),
+  }, 4000);
 }
 
 /** Sağlayıcı hatasını Türkçe mesaja çevirir; 4xx için sağlayıcının kendi açıklaması korunur. */
