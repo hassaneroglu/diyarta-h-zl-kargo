@@ -79,6 +79,7 @@ jobs:
           host='apache5.cloudsector.net'
           user='diyartaskargonew'
           port='22'
+          remote_root='/www/html'
           operation=os.environ['OPERATION']
           fingerprint=os.environ.get('EXPECTED_FINGERPRINT','').strip()
           if not os.environ.get('SSHPASS') or not re.fullmatch(r'SHA256:[A-Za-z0-9+/]{43}',fingerprint):
@@ -102,9 +103,22 @@ jobs:
                        '-oUserKnownHostsFile='+str(known),'-oGlobalKnownHostsFile=/dev/null',
                        '-oConnectTimeout=15','-oNumberOfPasswordPrompts=1','-b',str(batch),user+'@'+host]
                   p=subprocess.run(cmd,cwd=work,capture_output=True,text=True,timeout=660)
-                  if p.returncode: raise RuntimeError('SFTP transfer failed; deployment stopped. Check hosting configuration.')
+                  if p.returncode:
+                      diagnostic=(p.stderr+'\n'+p.stdout).lower()
+                      if p.returncode == 5 or 'permission denied (publickey,password' in diagnostic or 'permission denied, please try again' in diagnostic:
+                          reason='Authentication failed. Check deployment account password and SFTP policy.'
+                      elif 'no such file' in diagnostic or 'not found' in diagnostic:
+                          reason='Remote website path or file was not found.'
+                      elif 'permission denied' in diagnostic:
+                          reason='Remote file permission denied.'
+                      elif 'connection timed out' in diagnostic or 'connection refused' in diagnostic:
+                          reason='SFTP network connection unavailable.'
+                      elif 'host key verification failed' in diagnostic:
+                          reason='SSH host key verification failed.'
+                      else: reason='SFTP transfer failed (exit '+str(p.returncode)+'). Check hosting configuration.'
+                      raise RuntimeError(reason)
               # Read-only target guard: verify this website's root, not another hosted domain.
-              sftp(['get "/index.html" "current-index.html"'])
+              sftp([f'get "{remote_root}/index.html" "current-index.html"'])
               current=(work/'current-index.html').read_text(errors='replace').casefold()
               if 'diyartaş' not in current and 'diyartaskargo' not in current:
                   raise SystemExit('Remote website root identity could not be verified.')
@@ -132,7 +146,7 @@ jobs:
               run_id=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
               assert re.fullmatch(r'[0-9]+-[0-9]+',run_id)
               # Confirm atomic replacement works on the server before touching a live file.
-              probe='/.deploy-probe-'+run_id
+              probe=remote_root+'/.deploy-probe-'+run_id
               (work/'probe-old').write_text('old'); (work/'probe-new').write_text('new')
               sftp([f'mkdir "{probe}"',f'put "probe-old" "{probe}/check"',f'put "probe-new" "{probe}/new"',
                     f'rename "{probe}/new" "{probe}/check"',f'get "{probe}/check" "probe-result"',
@@ -140,11 +154,11 @@ jobs:
               if (work/'probe-result').read_text()!='new':
                   raise SystemExit('Atomic rename probe failed. Production left unchanged.')
               folders=sorted({str(p) for n in files for p in pathlib.PurePosixPath(n).parents if str(p)!='.'},key=lambda p:(p.count('/'),p))
-              commands=[f'-mkdir "/{folder}"' for folder in folders]
+              commands=[f'-mkdir "{remote_root}/{folder}"' for folder in folders]
               # Upload assets first, then the pages and Apache configuration. No mirror/delete.
               ordered=sorted(files,key=lambda n:(n.endswith('.html') or n.endswith('.htaccess'),n=='index.html',n))
               for name in ordered:
-                  remote='/'+name
+                  remote=remote_root+'/'+name
                   staging=remote+'.deploy-'+run_id
                   commands.extend([f'put "release/{name}" "{staging}"',f'rename "{staging}" "{remote}"'])
               sftp(commands)
