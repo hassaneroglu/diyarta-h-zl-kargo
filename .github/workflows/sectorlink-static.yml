@@ -1,0 +1,152 @@
+name: Sectorlink static website
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md']
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'First verify SFTP; publish only after backup and approval'
+        required: true
+        type: choice
+        options: [verify, publish]
+        default: verify
+permissions:
+  contents: read
+concurrency:
+  group: sectorlink-static-production
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - run: bun run build:static
+      - name: Verify and package static output
+        run: |
+          python - <<'PY'
+          import pathlib, re, zipfile
+          root=pathlib.Path('dist/static-site')
+          required=['index.html','.htaccess','admin/index.html','admin/.htaccess','admin/assets/dashboard.js','admin/assets/dashboard.css']
+          for name in required:
+              assert (root/name).is_file(), f'Missing static file: {name}'
+          assert 'https://api.diyartaskargo.com.tr' in (root/'admin/assets/dashboard.js').read_text()
+          allowed={'.html','.js','.mjs','.css','.png','.jpg','.jpeg','.webp','.avif','.gif','.svg','.ico','.woff','.woff2','.ttf','.txt','.xml','.json','.pdf'}
+          with zipfile.ZipFile('sectorlink-static.zip','w',zipfile.ZIP_DEFLATED) as z:
+              for f in sorted(root.rglob('*')):
+                  assert not f.is_symlink(), 'Symlinks not allowed'
+                  if not f.is_file(): continue
+                  name=f.relative_to(root).as_posix()
+                  assert all(re.fullmatch(r'[A-Za-z0-9_.@-]+',p) and p not in ('.','..') for p in name.split('/')), 'Unexpected filename'
+                  assert not any(p.startswith('.') and p!='.htaccess' for p in name.split('/')), 'Hidden files not allowed'
+                  assert f.name=='.htaccess' or f.suffix.lower() in allowed, 'Unexpected file type'
+                  z.write(f,name)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sectorlink-static
+          path: sectorlink-static.zip
+          retention-days: 14
+          if-no-files-found: error
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.SECTORLINK_AUTO_PUBLISH == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: sectorlink-production
+      url: https://www.diyartaskargo.com.tr/
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: sectorlink-static
+      - name: Install authenticated transfer client
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends sshpass
+      - name: Verify SFTP and optionally publish
+        env:
+          SSHPASS: ${{ secrets.SECTORLINK_SFTP_PASSWORD }}
+          EXPECTED_FINGERPRINT: ${{ secrets.SECTORLINK_SFTP_FINGERPRINT }}
+          OPERATION: ${{ github.event_name == 'push' && 'publish' || inputs.operation }}
+        run: |
+          python - <<'PY'
+          import os, pathlib, re, subprocess, tempfile, zipfile, stat
+          host='apache5.cloudsector.net'
+          user='diyartaskargonew'
+          port='22'
+          operation=os.environ['OPERATION']
+          fingerprint=os.environ.get('EXPECTED_FINGERPRINT','').strip()
+          if not os.environ.get('SSHPASS') or not re.fullmatch(r'SHA256:[A-Za-z0-9+/]{43}',fingerprint):
+              raise SystemExit('Required SFTP password or independently verified host fingerprint is missing.')
+          if operation not in ('verify','publish'): raise SystemExit('Unknown release operation')
+          with tempfile.TemporaryDirectory() as temp:
+              work=pathlib.Path(temp)
+              # A scanned key is accepted only if it matches the independently verified fingerprint.
+              keys=subprocess.run(['ssh-keyscan','-T','10','-p',port,'-t','ed25519,ecdsa,rsa',host],capture_output=True,text=True,timeout=40).stdout
+              known=work/'known_hosts'; selected=[]
+              for line in keys.splitlines():
+                  if not line.strip() or line.startswith('#'): continue
+                  check=subprocess.run(['ssh-keygen','-lf','-','-E','sha256'],input=line+'\n',capture_output=True,text=True)
+                  if fingerprint in check.stdout.split(): selected.append(line)
+              if not selected: raise SystemExit('Server key does not match verified host fingerprint. No login attempted.')
+              known.write_text('\n'.join(selected)+'\n'); known.chmod(0o600)
+              def sftp(commands):
+                  batch=work/'batch'
+                  batch.write_text('\n'.join(commands)+'\n')
+                  cmd=['sshpass','-e','sftp','-P',port,'-oBatchMode=no','-oStrictHostKeyChecking=yes',
+                       '-oUserKnownHostsFile='+str(known),'-oGlobalKnownHostsFile=/dev/null',
+                       '-oConnectTimeout=15','-oNumberOfPasswordPrompts=1','-b',str(batch),user+'@'+host]
+                  p=subprocess.run(cmd,cwd=work,capture_output=True,text=True,timeout=660)
+                  if p.returncode: raise RuntimeError('SFTP transfer failed; deployment stopped. Check hosting configuration.')
+              # Read-only target guard: verify this website's root, not another hosted domain.
+              sftp(['get "/index.html" "current-index.html"'])
+              current=(work/'current-index.html').read_text(errors='replace').casefold()
+              if 'diyartaş' not in current and 'diyartaskargo' not in current:
+                  raise SystemExit('Remote website root identity could not be verified.')
+              if operation=='verify':
+                  print('SFTP authentication and Diyartas website root verified; no remote files changed.')
+                  raise SystemExit(0)
+              out=work/'release'; out.mkdir()
+              allowed={'.html','.js','.mjs','.css','.png','.jpg','.jpeg','.webp','.avif','.gif','.svg','.ico','.woff','.woff2','.ttf','.txt','.xml','.json','.pdf'}
+              with zipfile.ZipFile('sectorlink-static.zip') as z:
+                  files=[]
+                  for entry in z.infolist():
+                      name=entry.filename
+                      parts=name.split('/')
+                      if entry.is_dir() or not all(re.fullmatch(r'[A-Za-z0-9_.@-]+',p) and p not in ('.','..') for p in parts):
+                          raise SystemExit('Invalid package path.')
+                      if any(p.startswith('.') and p!='.htaccess' for p in parts) or stat.S_ISLNK(entry.external_attr>>16):
+                          raise SystemExit('Unsafe hidden file or link in package.')
+                      dest=out/name
+                      if dest.name!='.htaccess' and dest.suffix.lower() not in allowed:
+                          raise SystemExit('Unexpected package file.')
+                      dest.parent.mkdir(parents=True,exist_ok=True)
+                      dest.write_bytes(z.read(entry)); files.append(name)
+              if not {'index.html','.htaccess','admin/index.html','admin/.htaccess','admin/assets/dashboard.js','admin/assets/dashboard.css'}.issubset(files):
+                  raise SystemExit('Incomplete static package.')
+              run_id=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+              assert re.fullmatch(r'[0-9]+-[0-9]+',run_id)
+              # Confirm atomic replacement works on the server before touching a live file.
+              probe='/.deploy-probe-'+run_id
+              (work/'probe-old').write_text('old'); (work/'probe-new').write_text('new')
+              sftp([f'mkdir "{probe}"',f'put "probe-old" "{probe}/check"',f'put "probe-new" "{probe}/new"',
+                    f'rename "{probe}/new" "{probe}/check"',f'get "{probe}/check" "probe-result"',
+                    f'rm "{probe}/check"',f'rmdir "{probe}"'])
+              if (work/'probe-result').read_text()!='new':
+                  raise SystemExit('Atomic rename probe failed. Production left unchanged.')
+              folders=sorted({str(p) for n in files for p in pathlib.PurePosixPath(n).parents if str(p)!='.'},key=lambda p:(p.count('/'),p))
+              commands=[f'-mkdir "/{folder}"' for folder in folders]
+              # Upload assets first, then the pages and Apache configuration. No mirror/delete.
+              ordered=sorted(files,key=lambda n:(n.endswith('.html') or n.endswith('.htaccess'),n=='index.html',n))
+              for name in ordered:
+                  remote='/'+name
+                  staging=remote+'.deploy-'+run_id
+                  commands.extend([f'put "release/{name}" "{staging}"',f'rename "{staging}" "{remote}"'])
+              sftp(commands)
+              print(f'Published {len(files)} static files to Diyartas Kargo. No unrelated files deleted.')
+          PY
