@@ -52,7 +52,7 @@ function KargoTakip() {
         <div role="status" className="mt-6 flex items-center gap-4 rounded-xl border border-border bg-muted p-5">
           <Loader2 className="h-8 w-8 shrink-0 animate-spin text-primary" />
           <div>
-            <p className="font-semibold text-secondary">Sunucuya bağlanılıyor, ilk sorgu birkaç saniye sürebilir...</p>
+            <p className="font-semibold text-secondary">Gönderinizin güncel durumu sorgulanıyor...</p>
             <p className="mt-1 text-sm text-muted-foreground">Lütfen sayfayı kapatmayın; sonuç hazır olduğunda burada görünecek.</p>
           </div>
         </div>

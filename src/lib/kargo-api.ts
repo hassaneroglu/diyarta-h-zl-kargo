@@ -5,6 +5,7 @@
 import { errorForUpstreamStatus, isValidIrsno, normalizeTracking, trackingError, type TrackingResult } from "./tracking";
 
 export const PUBLIC_API_BASE = (import.meta.env.VITE_KARGO_API_BASE ?? "https://api.diyartaskargo.com.tr/public").replace(/\/+$/, "");
+export const TRACKING_API_URL = "https://api.diyartaskargo.com.tr/public/kargo-takip";
 export const TOO_MANY_REQUESTS = "Çok fazla sorgu yapıldı. Lütfen bir dakika sonra tekrar deneyin.";
 
 /** Sunucu uykudayken (soğuk başlangıç) 502/503/504 dönebilir; uyanana kadar birkaç kez denenir. */
@@ -25,7 +26,15 @@ export async function fetchPublic(path: string, init: RequestInit = {}, waitMs =
 export async function lookupPublic(irsno: string): Promise<TrackingResult> {
   const v = irsno.trim();
   if (!isValidIrsno(v)) return trackingError(400);
-  const res = await fetchPublic(`/kargo-takip?irsno=${encodeURIComponent(v)}`, { headers: { accept: "application/json" } });
+  // Takip yalnızca Sectorlink'e gider; eski sunucu için bekleme/yeniden deneme yok.
+  let res: Response;
+  try {
+    res = await fetch(`${TRACKING_API_URL}?irsno=${encodeURIComponent(v)}`, {
+      headers: { accept: "application/json" }, signal: AbortSignal.timeout(12000),
+    });
+  } catch {
+    return trackingError(502);
+  }
   if (!res) return trackingError(502);
   if (res.status === 429) return { ok: false, status: 502, message: TOO_MANY_REQUESTS };
   if (!res.ok) return errorForUpstreamStatus(res.status);

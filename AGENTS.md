@@ -29,7 +29,7 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Cargo tracking: UI calls the `lookupKargo` server function (src/lib/tracking.functions.ts), which reads KARGO_API_URL/KARGO_API_KEY server-side; responses pass through `normalizeTracking` in src/lib/tracking.ts so the API key and raw payload never reach the browser.
+- Cargo tracking: both static lookup and the preview server function use `lookupPublic` with the fixed Sectorlink tracking URL; never use KARGO_API_URL, API keys or a Render fallback for tracking. Normalize responses before returning them to the UI.
 - Site photos are CDN assets under src/assets/gallery, resolved by number via src/lib/gallery.ts; add photos there, not in public/.
 - Call/WhatsApp/quote clicks fire `trackConversion()` → GA4 events in src/lib/analytics.ts; gtag.js loads only after analytics consent, so never add a GA/Ads tag to the head directly.
 - Corporate portal: the browser only calls the `/api/kurumsal-portal` server route (action=giris|sorgula|tesellum|evrak), which adds the API key server-side and forwards the client's bearer token; the upstream API is the auth boundary, so `/portal` is `ssr: false` with a storage-based redirect only. Pure helpers live in src/lib/portal.ts, browser session/API calls in src/lib/portal-session.ts.
