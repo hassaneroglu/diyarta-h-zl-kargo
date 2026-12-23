@@ -11,3 +11,5 @@
 - [x] Önceki dosyaların kök dizine yüklenmesi — site sahibi yükledi
 - [x] Ana hat / Şanlıurfa güncellemesi: 29 test, yedi sayfa/yenileme, mobil bağlantılar ve onay kontrollü GA4 olayları
 - [ ] Yeni telefon paketinin Sectorlink kök dizinine yüklenmesi — site sahibinde
+- [x] Yönetim paneli (`/admin/`) yeniden tasarımı: sol menü, KPI kartları, grafikler, 24/48/72 saat uyarıları; mevcut API akışı korunarak
+- [ ] Yeni yönetim panelinin Sectorlink'e yüklenmesi ve gerçek yönetici hesabıyla denenmesi — site sahibinde
