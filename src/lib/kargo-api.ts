@@ -4,7 +4,7 @@
  */
 import { errorForUpstreamStatus, isValidIrsno, normalizeTracking, trackingError, type TrackingResult } from "./tracking";
 
-export const PUBLIC_API_BASE = (import.meta.env.VITE_KARGO_API_BASE ?? "https://diyartas-kargo-api.onrender.com/public").replace(/\/+$/, "");
+export const PUBLIC_API_BASE = (import.meta.env.VITE_KARGO_API_BASE ?? "https://api.diyartaskargo.com.tr/public").replace(/\/+$/, "");
 export const TOO_MANY_REQUESTS = "Çok fazla sorgu yapıldı. Lütfen bir dakika sonra tekrar deneyin.";
 
 /** Sunucu uykudayken (soğuk başlangıç) 502/503/504 dönebilir; uyanana kadar birkaç kez denenir. */

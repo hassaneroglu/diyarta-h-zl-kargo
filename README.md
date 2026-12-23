@@ -46,3 +46,22 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+
+## Sectorlink deployment
+
+The production static website uses the Sectorlink public API at
+`https://api.diyartaskargo.com.tr/public`. The default is defined in
+`src/lib/kargo-api.ts`; if setting `VITE_KARGO_API_BASE` for a build, use
+that same URL (including `/public`). This variable is public, never a secret.
+
+Run `bun run build:static` to generate `dist/static-site/`. This output
+includes the independently authenticated management UI from `public/admin/`
+at `/admin/` (HTML, CSS, JavaScript and Apache security headers). Keep all four
+files together when publishing. No admin password or API key belongs here.
+
+Lovable's server-rendered preview still uses its existing server-only
+`KARGO_API_URL` and `KARGO_API_KEY` configuration; manage these in the
+Lovable project's Secrets, not Git. For Sectorlink, the server-only URL uses
+`https://api.diyartaskargo.com.tr` without `/public`. Uploading static files
+to Sectorlink and syncing GitHub/Lovable are separate operations.
